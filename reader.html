@@ -1,0 +1,66 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>People Hub · Разбор откликов</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#f4f6fc;color:#192947;font:15px/1.48 'Segoe UI',sans-serif;padding:26px 4vw}a{color:#3455ba;text-decoration:none}a:hover{text-decoration:underline}header,section,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header b{letter-spacing:1.6px;color:#375ad7}h1{font-size:clamp(24px,3vw,38px);letter-spacing:-.9px;margin:28px 0 0}p{margin:6px 0 18px;color:#536381}section{border-radius:18px;background:linear-gradient(110deg,#deebff,#eeeaff);padding:20px;margin-bottom:20px;gap:4vw}strong{font-size:26px;display:block}small{display:block;color:#546380;font-size:13px}input,select,button{padding:10px 13px;border:1px solid #d5dff2;font:inherit;border-radius:10px;background:white;color:inherit;max-width:100%}input{flex:1;min-width:180px}button{cursor:pointer;color:#3654b0}button:disabled{opacity:.45}main{margin:16px 0}article{display:grid;grid-template-columns:30% 39% 17% 14%;background:white;border-bottom:1px solid #e6ecf7;padding:18px 16px;overflow-wrap:anywhere}article>div{padding-right:14px}article:hover{background:#fafbff}.head,.head:hover{background:#e7edfc;border-radius:14px 14px 0 0;position:sticky;top:0;font-size:13px;font-weight:600}.answer{white-space:pre-wrap;font-size:16px;color:#232c67;font-weight:550}em{color:#98600b;font-size:13px}footer{margin-bottom:20px}summary{cursor:pointer;color:#3855a1}details{margin-top:5px;font-size:13px}label{font-size:13px;color:#546380}.links a{display:block;padding-bottom:5px}
+@media(max-width:800px){article{display:block;border-radius:14px;margin-bottom:12px}.head{display:none}.answer{margin:12px 0}.answer:before{content:'Ответ на тест · фикс на руки';display:block;font-size:12px;color:#586887}.pay:before{content:'В резюме · '}.links{display:flex;gap:18px;margin-top:12px}section{gap:20px}input{flex-basis:100%}}
+</style>
+<header><a href="./">← People Hub</a><button id="clear" hidden>Закрыть реестр</button></header>
+<div id="choose"><h1>Отклики с компьютера</h1><p>Выберите локальный файл дашборда HH в формате HTML или реестр JSON. Сайт прочитает записи только в этой вкладке. Файл не загружается на сервер.</p>
+<section><label>Реестр кандидатов<br><input type="file" id="file" accept=".html,.json"></label></section><p role="alert" id="error"></p>
+<small>Получателям ссылки понадобится собственный файл. При закрытии или обновлении страницы нужно выбрать его заново.</small></div><div id="view" hidden>
+<h1>Разбор откликов</h1>
+<section id="summary"></section>
+<div id=statuses></div><p id=progress></p>
+<p>Красный статус означает превышение установленного лимита, жёлтый требует уточнения. Рекомендации не отправляются в HH.</p>
+<details class=hint><summary>Как читать рекомендации</summary><p>Это предварительная очередь проверки. Упоминание опыта не подтверждает личную ответственность. Ссылки на источники требуют отдельного доступа HH.</p></details><br><nav><input autocomplete="off" type=search aria-label="Поиск" placeholder="ФИО, должность, компания или текст ответа" id=q><select id=f aria-label="Доход в резюме"><option>Все отклики</option><option>Указан доход в резюме</option><option>Нет дохода в резюме</option><option>Совпадения ФИО</option></select><select id=s aria-label="Порядок"><option>По приоритету / дате</option><option>По фамилии</option></select><button id=reset>Сбросить</button></nav>
+<main></main><style>#statuses{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.flag{display:inline-block;font-size:13px;font-weight:600;padding:5px 9px;border-radius:9px;margin:3px 4px 5px 0}.over{background:#ffdfdf;color:#972135}.maybe{background:#fff0c8;color:#815500}.yes{background:#d7f6e8;color:#056141}.idle{background:#e8edfb;color:#43547a}.pick{outline:2px solid #324ead}.proof{grid-column:1/-1;margin-top:10px;padding-top:9px;border-top:1px solid #e3e8f4}.proof p{margin:8px 0;max-width:980px}.proof summary{font-size:15px}.hint{background:#f3f6fc;border-radius:10px;padding:12px;margin:5px 0}</style><footer><button id=prev>← Назад</button><span id=count></span><button id=next>Далее →</button></footer><small>Локальный просмотр · Реестр закроется через 30 минут. Для открытия первоисточника нужен доступ к HH.</small>
+</div><script>
+document.getElementById('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{
+ if(file.size>20000000)throw Error()
+ const source=await file.text()
+ const data=JSON.parse(file.name.toLowerCase().endsWith('.json')?source:source.match(/^const data=(\[.*\])$/m)?.[1]||'null')
+ if(!Array.isArray(data)||!data.length||!data.every(r=>typeof r.name==='string'&&/^https:\/\/hh\.ru\/resume\/[a-zA-Z0-9]+$/.test(r.url)&&/^https:\/\/hh\.ru\/employer\/vacancy_response\/test\?topicId=\d+(&[a-zA-Z0-9_=.-]+)*$/.test(r.test)&&['ok','maybe','over'].includes(r.salary)&&(r.rank==null||Number.isInteger(r.rank)&&r.rank>=1&&r.rank<=15)&&(!r.proof||Array.isArray(r.proof))))throw Error()
+ showRows(data)
+ document.getElementById('choose').hidden=true
+ document.getElementById('view').hidden=false
+ document.getElementById('clear').hidden=false
+ }catch{document.getElementById('error').textContent='Не удалось прочитать реестр. Выберите HTML с откликами или JSON из модуля импорта.'}
+ finally{e.target.value=''}
+}
+document.getElementById('clear').onclick=()=>location.reload()
+window.addEventListener('pagehide',()=>{document.getElementById('view').replaceChildren()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+function showRows(data){
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const dims=Array.from({length:10},(_,i)=>'Критерий '+(i+1))
+const questions=dims.map(()=> 'Уточните личную роль и результат.')
+const modes=[['Все','idle',()=>true],['Топ-15','yes',x=>!!x.rank],['Рекомендован отказ','over',x=>x.salary==='over'],['Уточнить фикс','maybe',x=>x.salary==='maybe'],['Без явного превышения','idle',x=>x.salary==='ok'],['Есть выдержки','idle',x=>!!x.proof],['Без описания опыта','idle',x=>x.empty],['Топ · без превышения','yes',x=>x.rank&&x.salary==='ok'],['Топ · уточнить','maybe',x=>x.rank&&x.salary==='maybe']]
+let selected=data.some(x=>x.rank)?1:0
+function filters(){
+$('statuses').innerHTML=modes.map(([t,c,f],i)=>'<button class="flag '+c+(selected===i?' pick':'')+'" data-index="'+i+'">'+t+' · '+data.filter(f).length+'</button>').join('')
+$('progress').textContent='Описание опыта есть у '+data.filter(x=>x.proof).length+' из '+data.length+' кандидатов. Н/Д означает нехватку сведений.'
+}
+function badges(x){return (x.rank?'<span class="flag yes">№ '+x.rank+' · К интервью</span>':'')+(x.same?'<span class="flag maybe">Совпадение</span>':'')+'<span class="flag '+(x.salary==='ok'?'idle':x.salary)+'">'+({ok:'В пределах лимита',maybe:'Уточнить фикс',over:'Рекомендован отказ · фикс'})[x.salary]+'</span>'}
+function detail(x){return (x.note?'<div class="proof hint"><b>Почему посмотреть</b> · '+esc(x.note)+'<p><b>Уточнить</b> · '+esc(x.ask)+'</p></div>':'')+(x.proof?'<details class=proof><summary>В резюме найдены упоминания по '+x.proof.slice(0,10).filter(Boolean).length+' из 10 тем · открыть матрицу</summary><p>Фрагменты подобраны по словам. Упоминание само по себе не доказывает личную ответственность. Проверьте факты на встрече.</p>'+(x.proof[10]?'<p><b>Пример из резюме</b> · '+esc(x.proof[10])+'</p>':'')+dims.map((d,i)=>'<div class=hint><b>'+esc(x.criteria?.[i]?.label||d)+'</b><p>'+esc(x.proof[i]||'Н/Д')+'</p>'+esc(x.criteria?.[i]?.question||questions[i])+'</div>').join('')+'</details>':'<small class=proof>'+(x.empty?'В резюме нет блока опыта. Запросить примеры работы.':'Опыт ожидает разбора')+'</small>')}
+
+let page=0
+function draw(){filters()
+let a=data.filter(x=>modes[selected][2](x)&&[true,!!x.pay,!x.pay,!!x.duplicate][$('f').selectedIndex]&&[x.name,x.title,x.company,x.job,x.reply,x.pay].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))
+if([1,7,8].includes(selected)&&!$('s').selectedIndex)a.sort((x,y)=>x.rank-y.rank)
+if($('s').selectedIndex)a.sort((x,y)=>x.name.localeCompare(y.name,'ru'))
+let n=page*25,last=Math.min(n+25,a.length)
+document.querySelector('main').innerHTML='<article class=head><div>Кандидат и отклик</div><div>Ответ на тест · фикс на руки</div><div>В резюме</div><div>Источники</div></article>'+a.slice(n,last).map(x=>'<article><div>'+badges(x)+'<br><b>'+esc(x.name)+'</b><small>'+esc(x.date)+'</small>'+(x.duplicate?'<em>Совпадает ФИО · проверьте резюме</em>':'')+'<details><summary>'+esc(x.title)+'</summary>'+esc(x.company)+'<br>'+esc(x.job)+'</details></div><div class=answer>'+esc(x.reply)+'</div><div class=pay>'+esc(x.pay||'Не указано')+'</div><div class=links><a target="_blank" rel="noopener" href="'+esc(x.test)+'">Тест ↗</a><a target="_blank" rel="noopener" href="'+esc(x.url)+'">Резюме ↗</a></div>'+detail(x)+'</article>').join('')
+$('count').textContent=a.length?(n+1)+'–'+last+' из '+a.length:'Нет совпадений'
+$('prev').disabled=!page;$('next').disabled=last>=a.length
+}
+for(let id of ['q','f','s'])$(id).oninput=()=>{page=0;draw()}
+$('reset').onclick=()=>{selected=0;$('f').selectedIndex=$('s').selectedIndex=page=0;$('q').value='';draw()}
+for(let id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;draw();scrollTo(0,0)}
+$('statuses').onclick=e=>{if(e.target.dataset.index!==undefined){selected=Number(e.target.dataset.index);page=0;draw()}}
+$('summary').textContent='Отклики · '+data.length+'　 В приоритете · '+data.filter(x=>x.rank).length+'　 Уточнить фикс · '+data.filter(x=>x.salary==='maybe').length
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+setTimeout(()=>location.reload(),1800000)
+draw()
+}
+</script></html>
