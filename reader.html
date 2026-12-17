@@ -2,6 +2,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#f4f6fc;color:#192947;font:15px/1.48 'Segoe UI',sans-serif;padding:26px 4vw}a{color:#3455ba;text-decoration:none}a:hover{text-decoration:underline}header,section,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header b{letter-spacing:1.6px;color:#375ad7}h1{font-size:clamp(24px,3vw,38px);letter-spacing:-.9px;margin:28px 0 0}p{margin:6px 0 18px;color:#536381}section{border-radius:18px;background:linear-gradient(110deg,#deebff,#eeeaff);padding:20px;margin-bottom:20px;gap:4vw}strong{font-size:26px;display:block}small{display:block;color:#546380;font-size:13px}input,select,button{padding:10px 13px;border:1px solid #d5dff2;font:inherit;border-radius:10px;background:white;color:inherit;max-width:100%}input{flex:1;min-width:180px}button{cursor:pointer;color:#3654b0}button:disabled{opacity:.45}main{margin:16px 0}article{display:grid;grid-template-columns:30% 39% 17% 14%;background:white;border-bottom:1px solid #e6ecf7;padding:18px 16px;overflow-wrap:anywhere}article>div{padding-right:14px}article:hover{background:#fafbff}.head,.head:hover{background:#e7edfc;border-radius:14px 14px 0 0;position:sticky;top:0;font-size:13px;font-weight:600}.answer{white-space:pre-wrap;font-size:16px;color:#232c67;font-weight:550}em{color:#98600b;font-size:13px}footer{margin-bottom:20px}summary{cursor:pointer;color:#3855a1}details{margin-top:5px;font-size:13px}label{font-size:13px;color:#546380}.links a{display:block;padding-bottom:5px}
 @media(max-width:800px){article{display:block;border-radius:14px;margin-bottom:12px}.head{display:none}.answer{margin:12px 0}.answer:before{content:'Ответ на тест · фикс на руки';display:block;font-size:12px;color:#586887}.pay:before{content:'В резюме · '}.links{display:flex;gap:18px;margin-top:12px}section{gap:20px}input{flex-basis:100%}}
+</style><style>body{padding:16px 4%;background:#f3f6fb}#vacancy{margin:12px 0 6px;font-size:clamp(23px,2.4vw,32px)}#summary{margin:0;gap:6px;color:#506078;font-size:13px}#summary button{font-size:13px;padding:6px 12px}#tabs{margin:12px 0 16px}#tabs button{flex:auto}
+.funnelGrid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px}.funnelCard{min-width:0;background:#fff;border:1px solid #e1e7f2;border-radius:22px;padding:20px 24px;box-shadow:0 6px 24px #263e7306}.barTitle,.footLinks,.mini{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.barTitle{margin-bottom:14px}.barTitle h2{margin:0;letter-spacing:-.4px}.layer,.sideRow{display:grid;width:100%;margin:0;align-items:center;text-align:left;background:transparent;border:none;gap:14px;color:#1b304c}.layer{grid-template-columns:57% 1fr 18px;font-size:16px;padding:3px 4px;line-height:1.3}.shape{display:grid;place-items:center;min-height:70px;font-size:30px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:white;transition:filter .15s}.l1 .shape{background:linear-gradient(110deg,#3456cb,#4869dc);clip-path:polygon(0 0,100% 0,89% 100%,11% 100%);border-radius:11px}.l2 .shape{background:linear-gradient(105deg,#614ac9,#7952ce);clip-path:polygon(12% 0,88% 0,77% 100%,23% 100%)}.l3 .shape{background:linear-gradient(115deg,#097c7b,#00836d);clip-path:polygon(24% 0,76% 0,65% 100%,35% 100%)}.layer:hover,.sideRow:hover{background:#f2f6ff}.layer:hover .shape{filter:brightness(1.09)}.meaning small{margin-top:5px;font-weight:400}.footLinks{margin-top:12px;justify-content:center}.footLinks button{border:0;background:#f1f4fb;color:#33496e;margin:0}.sideRow{grid-template-columns:1fr auto 14px;padding:10px 6px;border-radius:0;border-bottom:1px solid #edf0f6;font-weight:500;font-size:15px}.sideRow b{font-size:17px}.sideRow span:last-child,.layer span:last-child{color:#60728c}.nextTop button{width:100%;margin:15px 0 0}.mini{background:#e8edff;border-radius:15px;padding:8px 18px;margin:14px 0;justify-content:flex-start}.mini b{color:#4239a3}.mini button{background:transparent;border:0;color:#354bad}.mini button:last-child{margin-left:auto}
+@media(max-width:850px){.funnelGrid{grid-template-columns:1fr;gap:12px}.funnelCard{padding:16px}.layer{grid-template-columns:48% 1fr 15px;gap:8px;font-size:14px}.shape{min-height:58px;font-size:22px}.mini button:last-child{margin:0}.footLinks button{font-size:12px;padding:8px}#tabs button{padding:9px}#summary{display:block}header button{font-size:12px}.meaning small{font-size:12px}}
 </style>
 <header><a href="./#vacancies">← People Hub</a><button id="clear" hidden>Закрыть реестр</button></header>
 <div id="choose"><h1>Вакансии · Отклики HH</h1><p>Выберите файл вакансии JSON или локальный файл дашборда HH в формате HTML. Сайт прочитает записи только в этой вкладке. Файл не загружается на сервер.</p>
@@ -38,7 +41,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&am
 const dims=Array.from({length:10},(_,i)=>'Критерий '+(i+1))
 const questions=dims.map(()=> 'Уточните личную роль и результат.')
 const modes=[['Все','idle',()=>true],['Топ-15','yes',x=>!!x.rank],['Выше лимита','over',x=>x.salary==='over'&&!x.hhRefusal],['Уточнить фикс','maybe',x=>x.salary==='maybe'],['Без явного превышения','idle',x=>x.salary==='ok'],['Есть выдержки','idle',x=>!!x.proof],['Без описания опыта','idle',x=>x.empty],['Топ · без превышения','yes',x=>x.rank&&x.salary==='ok'],['Топ · уточнить','maybe',x=>x.rank&&x.salary==='maybe']]
-$('vacancy').textContent=(data[0].vacancy||'Вакансия HH')+' · '+data.length+' откликов';modes.push(['Отказ в HH','over',x=>!!x.hhRefusal]);modes.push(['Добавлены 17.12','yes',x=>x.batch17],['Впервые в топе','yes',x=>x.batch17&&x.rank],['Из топа в резерв','idle',x=>x.previousRank&&!x.rank]);let selected=0
+$('vacancy').textContent=(data[0].vacancy||'Вакансия HH');modes.push(['Отказ в HH','over',x=>!!x.hhRefusal]);modes.push(['Добавлены 17.12','yes',x=>x.batch17],['Впервые в топе','yes',x=>x.batch17&&x.rank],['Из топа в резерв','idle',x=>x.previousRank&&!x.rank]);let selected=0
 function filters(){
 $('statuses').innerHTML=modes.map(([t,c,f],i)=>'<button class="flag '+c+(selected===i?' pick':'')+'" data-index="'+i+'">'+t+' · '+data.filter(f).length+'</button>').join('')
 $('progress').textContent='Описание опыта есть у '+data.filter(x=>x.proof).length+' из '+data.length+' кандидатов. Н/Д означает нехватку сведений.'
@@ -68,7 +71,16 @@ const stages='Новый отклик|Анализ резюме|Рассмотр
 const tabs=['Обзор','Кандидаты','Топ-15','Сравнение','Интервью','Тестовые задания','Согласование','История']
 let tab=location.hash==='#top'?2:0,chosen=new Set(),dirty=false,failed=false
 const log=x=>Array.isArray(x.hrLog)?x.hrLog:[],last=(x,k)=>log(x).findLast(e=>e.kind===k)||{}
-const work=x=>x.hhRefusal?'Отказ в HH':last(x,'Этап').value||(x.status?.startsWith('Резерв')?'Резерв':x.stage||stages[0])
+const work=x=>x.hhRefusal?'Отказ в HH':last(x,'Этап').value||(x.status?.startsWith('Резерв')?'Резерв':(x.stage==='Отклик'?stages[0]:x.stage)||stages[0])
+ const live=x=>!x.hhRefusal
+ modes.push(['Без отказа в HH','idle',live],['В подборке без отказа','yes',x=>live(x)&&x.rank],['Резерв','idle',x=>live(x)&&work(x)==='Резерв'],
+ ['Интервью','idle',x=>live(x)&&(last(x,'Интервью').kind||[stages[4],stages[6]].includes(work(x)))],
+ ['Тестовые задания','idle',x=>live(x)&&(last(x,'Задание').kind||work(x)===stages[7])],
+ ['На согласовании','idle',x=>live(x)&&(last(x,'Согласование').state?last(x,'Согласование').state==='На рассмотрении':work(x)===stages[5])],
+ ['Офферы','idle',x=>live(x)&&[stages[10],stages[11]].includes(work(x))],
+ ['Вышли на работу','idle',x=>live(x)&&work(x)===stages[12]])
+
+
 const profile=v=>{try{let u=new URL(v);if(u.origin==='https://max.ru'&&/^\/u\/[a-zA-Z0-9_-]+\/?$/.test(u.pathname)&&!u.username&&!u.password)return u.origin+u.pathname}catch{}return ''}
 const act=(t,k,i='',c='')=>`<button type="button" class="${c}" data-do="${k}" data-i="${i}">${esc(t)}</button>`
 const row=x=>data.indexOf(x),person=x=>act(x.name,'open',row(x),'person'),id=x=>new URL(x.test).searchParams.get('topicId')
@@ -131,7 +143,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-do]');if(!b)return
  const k=b.dataset.do,i=+b.dataset.i,x=data[i]
  if(k==='tab')return jump(i,i===2?1:0)
- if(k==='filter')return jump(1,i)
+ if(k==='filter')return jump(i===14?2:1,i)
  if(k==='flow'){jump(1);$('pipeline').value=stages[i];return draw()}
  if(k==='download')return downloadWork()
  if(k==='close')return panel.close()
@@ -168,17 +180,26 @@ function draw(){
  $('advanced').hidden=tab!==1
  $('paging').hidden=tab===0||tab===3
  $('quick').innerHTML=(tab===1?[0,10,11,12,9]:[]).map(i=>act(modes[i][0]+' · '+data.filter(modes[i][2]).length,'filter',i,selected===i?'on':'')).join('')
+ if(tab===1&&selected>=13)$('quick').innerHTML='<b>'+esc(modes[selected][0])+' · '+data.filter(modes[selected][2]).length+'</b>'+act('Все отклики','tab',1)
  if(!tab){
- const pending=pool.filter(x=>last(x,'Интервью').when&&!last(x,'Интервью').result)
- const todo=pool.filter(x=>last(x,'Задание').state&&last(x,'Задание').state!=='Проверено')
+ const focus=pool.filter(x=>x.rank),pct=n=>(100*n/data.length).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%'
+ const layer=(idx,label,count,k,i)=>`<button class="layer l${idx}" data-do="${k}" data-i="${i}"><span class="shape">${count}</span><span class="meaning">${label}<small>${pct(count)} от всех</small></span><span aria-hidden="true">↗</span></button>`
+ const link=(text,n,i)=>`<button class="sideRow" data-do="filter" data-i="${i}"><span>${text}</span><b>${n}</b><span aria-hidden="true">›</span></button>`
  const dates=pool.flatMap(x=>['Интервью','Задание','Этап'].map(k=>[x,k,last(x,k)])).filter(([x,k,e])=>e.due&&e.state!=='Проверено').sort((a,b)=>a[2].due.localeCompare(b[2].due))
- const tile=(t,n,k,i)=>`<button class="tile" data-do="${k}" data-i="${i}">${t}<b>${n}</b></button>`
- main.innerHTML=`<div class="invi"><span class="robot">••</span><div><b>Инви · Обзор подбора</b><br>В подборке ${top.length} кандидатов. ${top.filter(x=>x.batch17).length} впервые в топе. ${pending.length} интервью без протокола, ${todo.length} заданий на контроле.</div>${act('Смотреть топ →','tab',2,'primary')}</div>
- <div class="tiles">${tile('Все отклики',data.length,'tab',1)}${tile('Добавлено 17 декабря',data.filter(x=>x.batch17).length,'filter',10)}${tile('На согласовании',pool.filter(x=>last(x,'Согласование').state==='На рассмотрении').length,'tab',6)}${tile('Отказы в HH',data.length-pool.length,'filter',9)}</div>
- <div class="split"><div class="box"><h2>Воронка</h2><small>Этапы HR Hub · изменения не отправляются в HH</small>${[...new Set(pool.map(work))].map(s=>{let n=pool.filter(x=>work(x)===s).length;return `<button class="track" data-do="flow" data-i="${stages.indexOf(s)}">${esc(s)} · ${n}<i style="width:${100*n/data.length}%"></i></button>`}).join('')}</div>
- <div class="box"><h2>Ближайшие сроки</h2>${dates.slice(0,6).map(([x,k,e])=>`<p>${person(x)}<br>${esc(e.due)} · ${esc(k==='Интервью'?'Ответ после интервью':k)}</p>`).join('')||'<p>Сроков пока нет. Откройте карточку, чтобы запланировать интервью или назначить задание.</p>'}${act('К кандидатам →','tab',1)}</div></div>`
+ main.innerHTML=`<div class="funnelGrid">
+ <div class="funnelCard"><div class="barTitle"><h2>Воронка отбора</h2><small>По данным реестра</small></div>
+ ${layer(1,'Все отклики',data.length,'tab',1)}
+ ${layer(2,'Без отказа в HH',pool.length,'filter',13)}
+ ${layer(3,'В топ‑15',focus.length,'filter',14)}
+ <div class="footLinks">${act('Отказы в HH · '+(data.length-pool.length),'filter',9)}${act('Резерв · '+pool.filter(x=>work(x)==='Резерв').length,'filter',15)}</div></div>
+ <div class="funnelCard"><div class="barTitle"><h2>Работа с кандидатами</h2></div>
+ ${['Интервью','Тестовые задания','На согласовании','Офферы','Вышли на работу'].map((t,j)=>link(t,data.filter(modes[16+j][2]).length,16+j)).join('')}
+ <div class="nextTop">${act('Открыть топ-15 →','tab',2,'primary')}</div></div></div>
+ <div class="mini"><b>Инви</b><span>Впервые в подборке · ${focus.filter(x=>x.batch17).length}</span>${act('Посмотреть →','filter',11)}${act('Добавлены 17 декабря · '+data.filter(x=>x.batch17).length,'filter',10)}</div>
+ ${dates.length?'<details class="box"><summary>Ближайшие сроки · '+dates.length+'</summary>'+dates.map(([x,k,e])=>`<p>${person(x)} · ${esc(e.due)} · ${esc(k==='Интервью'?'Ответ после интервью':k)}</p>`).join('')+'</details>':''}`
  return
  }
+
  if(tab===3){
  const list=[...chosen].map(i=>data[i])
  const tr=(label,fn)=>`<tr><th>${esc(label)}</th>${list.map(x=>`<td>${fn(x)}</td>`).join('')}</tr>`
@@ -189,7 +210,7 @@ function draw(){
  if(kind)a=a.filter(x=>last(x,kind).kind)
  if(kind)a.sort((x,y)=>String(last(x,kind).when||last(x,kind).due||'').localeCompare(String(last(y,kind).when||last(y,kind).due||'')))
  if(tab===7)a.sort((x,y)=>String(log(y).at(-1)?.at||y.hhRefusal?.date||'').localeCompare(String(log(x).at(-1)?.at||x.hhRefusal?.date||'')))
- if([1,7,8,11].includes(selected))a.sort((x,y)=>x.rank-y.rank)
+ if([1,7,8,11,14].includes(selected))a.sort((x,y)=>x.rank-y.rank)
  if($('s').selectedIndex)a.sort((x,y)=>x.name.localeCompare(y.name,'ru'))
  if(page*25>=a.length)page=0
  let n=page*25,end=Math.min(n+25,a.length)
