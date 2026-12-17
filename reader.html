@@ -4,15 +4,16 @@
 @media(max-width:800px){article{display:block;border-radius:14px;margin-bottom:12px}.head{display:none}.answer{margin:12px 0}.answer:before{content:'Ответ на тест · фикс на руки';display:block;font-size:12px;color:#586887}.pay:before{content:'В резюме · '}.links{display:flex;gap:18px;margin-top:12px}section{gap:20px}input{flex-basis:100%}}
 </style>
 <header><a href="./#vacancies">← People Hub</a><button id="clear" hidden>Закрыть реестр</button></header>
-<div id="choose"><h1>Вакансии · Отклики HH</h1><p>Выберите файл вакансии JSON или локальный файл дашборда HH в формате HTML . Сайт прочитает записи только в этой вкладке. Файл не загружается на сервер.</p>
+<div id="choose"><h1>Вакансии · Отклики HH</h1><p>Выберите файл вакансии JSON или локальный файл дашборда HH в формате HTML. Сайт прочитает записи только в этой вкладке. Файл не загружается на сервер.</p>
 <section><label>Реестр кандидатов<br><input type="file" id="file" accept=".html,.json"></label></section><p role="alert" id="error"></p>
 <small>Получателям ссылки понадобится собственный файл. При закрытии или обновлении страницы нужно выбрать его заново.</small></div><div id="view" hidden>
 <h1 id="vacancy">Отклики</h1>
 <section id="summary"></section>
-<div id=statuses></div><p id=progress></p>
-<p>Красный статус означает превышение установленного лимита, жёлтый требует уточнения. Рекомендации не отправляются в HH.</p>
-<details class=hint><summary>Как читать рекомендации</summary><p>Это предварительная очередь проверки. Упоминание опыта не подтверждает личную ответственность. Ссылки на источники требуют отдельного доступа HH.</p></details><br><nav><input autocomplete="off" type=search aria-label="Поиск" placeholder="ФИО, должность, компания или текст ответа" id=q><select id=f aria-label="Доход в резюме"><option>Все отклики</option><option>Указан доход в резюме</option><option>Нет дохода в резюме</option><option>Совпадения ФИО</option></select><select id=s aria-label="Порядок"><option>По приоритету / дате</option><option>По фамилии</option></select><button id=reset>Сбросить</button></nav>
-<main></main><style>#statuses{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.flag{display:inline-block;font-size:13px;font-weight:600;padding:5px 9px;border-radius:9px;margin:3px 4px 5px 0}.over{background:#ffdfdf;color:#972135}.maybe{background:#fff0c8;color:#815500}.yes{background:#d7f6e8;color:#056141}.idle{background:#e8edfb;color:#43547a}.pick{outline:2px solid #324ead}.proof{grid-column:1/-1;margin-top:10px;padding-top:9px;border-top:1px solid #e3e8f4}.proof p{margin:8px 0;max-width:980px}.proof summary{font-size:15px}.hint{background:#f3f6fc;border-radius:10px;padding:12px;margin:5px 0}</style><footer><button id=prev>← Назад</button><span id=count></span><button id=next>Далее →</button></footer><small>Локальный просмотр · Реестр закроется через 30 минут. Для открытия первоисточника нужен доступ к HH.</small>
+<div id="tabs"></div><div id="tools"><div id="quick"></div><nav><input id="q" type="search" autocomplete="off" placeholder="Поиск по имени, опыту или компании" aria-label="Поиск"><select id="pipeline" aria-label="Этап"></select><select id="s" aria-label="Сортировка"><option>По умолчанию</option><option>По фамилии</option></select><button id="reset">Сбросить</button></nav><details id="advanced"><summary>Дополнительные фильтры</summary><select id="f" aria-label="Доход в резюме"><option>Все</option><option>Указан доход</option><option>Без дохода в резюме</option><option>Совпадения ФИО</option></select><div id="statuses"></div><p id="progress"></p></details></div><main></main><footer id="paging"><button id="prev">← Назад</button><span id="count"></span><button id="next">Далее →</button></footer><style>
+[hidden]{display:none!important}body{max-width:1480px;padding:24px 4%;background:#f4f6fb;color:#172944;font:15px/1.5 "Segoe UI",sans-serif}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}h2{font-size:20px;margin:12px 0}button,input,select,textarea{font:inherit;border:1px solid #d6deed;border-radius:10px;padding:9px 13px;background:white;color:#243f70;max-width:100%}button{cursor:pointer;margin:3px;font-size:14px;font-weight:600}button:hover,.on{background:#e5edff;color:#183876}button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:3px solid #9687ed}.primary,.primary:hover{color:white;background:#3155bd;border-color:#3155bd}small{display:block;color:#52637d;font-size:13px}#summary,.bar,.invi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#summary{background:none;padding:0;border:0}#tabs{display:flex;overflow:auto;white-space:nowrap;margin:16px 0;padding:5px;border-radius:14px;background:white}#tabs button{border:0}.invi{background:linear-gradient(110deg,#dfedff,#ede9ff);border-radius:18px;padding:21px;margin:16px 0}.invi div{flex:1;min-width:190px}.robot{background:#1b3659;border:5px solid white;color:#76efea;font-size:26px;letter-spacing:3px;padding:0 10px 4px;border-radius:20px;box-shadow:0 4px 14px #3456a533}.tiles,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}.split{grid-template-columns:1fr 1fr}.tile,.box{background:white;border:1px solid #e1e6f0;border-radius:16px;text-align:left;padding:20px;margin:0;min-width:0}.tile b{display:block;font-size:30px;color:#18305a}.track{width:100%;text-align:left;border:0;padding:12px 0}.track i{display:block;background:#5979df;height:7px;min-width:5px;border-radius:6px;margin-top:8px}.entry{display:grid;grid-template-columns:2fr 1.15fr 1.2fr 1.25fr;align-items:center;gap:14px;border:1px solid #e2e8f3;border-radius:14px;padding:15px;background:white;margin:9px 0;overflow-wrap:anywhere}.person{border:none;text-align:left;padding:0;font-size:16px;color:#214ba8;margin:0 0 5px}.max{color:#4b3baf;background:#efedff;border:0}.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(620px,100%);max-width:100%;padding:24px;color:inherit;border:none}.drawer::backdrop,dialog::backdrop{background:#172a4866}.drawer label,.drawer input,.drawer select,.drawer textarea{display:block;width:100%;margin:7px 0 13px}.drawer textarea{min-height:110px}.drawer details,#advanced{padding:10px;background:#f4f7fc;border-radius:10px;margin:10px 0}.record{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #dee5f2;padding:10px 0}summary{cursor:pointer}table{border-collapse:collapse;margin-top:16px}td,th{padding:14px;min-width:230px;border:1px solid #dfe6f3;vertical-align:top;text-align:left}th{min-width:135px;color:#27457b;background:#f3f6fc}#tools nav{margin:12px 0}#q{flex:1;min-width:180px}#statuses{display:flex;flex-wrap:wrap}.flag{display:inline-block;font-size:13px;font-weight:600;padding:6px 9px;border-radius:9px}.over{background:#ffdfdf;color:#972135}.maybe{background:#fff0c8;color:#815500}.yes{background:#d7f6e8;color:#056141}.idle{background:#e8edfb;color:#43547a}.pick{outline:2px solid #324ead}.hint{padding:10px}.bar{position:sticky;top:-24px;background:white;z-index:2;padding:10px 0}
+@media(max-width:850px){.tiles,.entry{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.tile{padding:12px}.entry>div:first-child,.entry>div:last-child{grid-column:1/-1}.drawer{padding:16px}.bar{top:-16px}}
+
+</style>
 </div><script>
 document.getElementById('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
@@ -36,7 +37,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&am
 const dims=Array.from({length:10},(_,i)=>'Критерий '+(i+1))
 const questions=dims.map(()=> 'Уточните личную роль и результат.')
 const modes=[['Все','idle',()=>true],['Топ-15','yes',x=>!!x.rank],['Выше лимита','over',x=>x.salary==='over'&&!x.hhRefusal],['Уточнить фикс','maybe',x=>x.salary==='maybe'],['Без явного превышения','idle',x=>x.salary==='ok'],['Есть выдержки','idle',x=>!!x.proof],['Без описания опыта','idle',x=>x.empty],['Топ · без превышения','yes',x=>x.rank&&x.salary==='ok'],['Топ · уточнить','maybe',x=>x.rank&&x.salary==='maybe']]
-$('vacancy').textContent=(data[0].vacancy||'Вакансия HH')+' · '+data.length+' откликов';modes.push(['Отказ в HH','over',x=>!!x.hhRefusal]);modes.push(['Новые · 17.12','yes',x=>x.batch17],['Впервые в топе','yes',x=>x.batch17&&x.rank],['Из топа в резерв','idle',x=>x.previousRank&&!x.rank]);let selected=0
+$('vacancy').textContent=(data[0].vacancy||'Вакансия HH')+' · '+data.length+' откликов';modes.push(['Отказ в HH','over',x=>!!x.hhRefusal]);modes.push(['Добавлены 17.12','yes',x=>x.batch17],['Впервые в топе','yes',x=>x.batch17&&x.rank],['Из топа в резерв','idle',x=>x.previousRank&&!x.rank]);let selected=0
 function filters(){
 $('statuses').innerHTML=modes.map(([t,c,f],i)=>'<button class="flag '+c+(selected===i?' pick':'')+'" data-index="'+i+'">'+t+' · '+data.filter(f).length+'</button>').join('')
 $('progress').textContent='Описание опыта есть у '+data.filter(x=>x.proof).length+' из '+data.length+' кандидатов. Н/Д означает нехватку сведений.'
@@ -62,22 +63,154 @@ document.querySelector('main').onclick=e=>{
  dialog.showModal()
 }
 let page=0
-function draw(){filters()
-let a=data.filter(x=>modes[selected][2](x)&&[true,!!x.pay,!x.pay,!!x.duplicate][$('f').selectedIndex]&&[x.name,x.title,x.company,x.job,x.city,x.cv,x.reply,x.pay].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))
-if([1,7,8,11].includes(selected)&&!$('s').selectedIndex)a.sort((x,y)=>x.rank-y.rank)
-if($('s').selectedIndex)a.sort((x,y)=>x.name.localeCompare(y.name,'ru'))
-let n=page*25,last=Math.min(n+25,a.length)
-document.querySelector('main').innerHTML='<article class=head><div>Кандидат и отклик</div><div>Ответ на тест · фикс на руки</div><div>В резюме</div><div>Источники</div></article>'+a.slice(n,last).map(x=>'<article><div>'+badges(x)+'<br><b>'+esc(x.name)+'</b>'+(x.cv?'<details><summary>Анкета из HH</summary><div style="white-space:pre-wrap">'+esc([x.city,x.experience,x.stage,x.cv].filter(Boolean).join('\n'))+'</div></details>':'')+'<small>'+esc(x.date)+'</small>'+(x.duplicate?'<em>Совпадает ФИО · проверьте резюме</em>':'')+'<details><summary>'+esc(x.title)+'</summary>'+esc(x.company)+'<br>'+esc(x.job)+'</details></div><div class=answer>'+esc(x.reply)+'</div><div class=pay>'+esc(x.pay||'Не указано')+'</div><div class=links><a target="_blank" rel="noopener" href="'+esc(x.test)+'">Тест ↗</a><a target="_blank" rel="noopener" href="'+esc(x.url)+'">Резюме ↗</a>'+(x.hhRefusal?'<details><summary>Отказ в HH</summary><div style="white-space:pre-wrap">'+esc(x.hhRefusal.message)+'</div></details>':'<button type="button" data-refuse="'+data.indexOf(x)+'">Отказ через HH</button>')+'</div>'+detail(x)+'</article>').join('')
-$('count').textContent=a.length?(n+1)+'–'+last+' из '+a.length:'Нет совпадений'
-$('prev').disabled=!page;$('next').disabled=last>=a.length
+const stages='Новый отклик|Анализ резюме|Рассмотрение HR|Первичный контакт|Телефонное интервью|Согласование|Интервью с руководителем|Тестовое задание|Финал|Проверка СБ|Оффер|Оффер принят|Выход на работу|Отказ кандидата|Резерв'.split('|')
+const tabs=['Обзор','Кандидаты','Топ-15','Сравнение','Интервью','Тестовые задания','Согласование','История']
+let tab=location.hash==='#top'?2:0,chosen=new Set(),dirty=false,failed=false
+const log=x=>Array.isArray(x.hrLog)?x.hrLog:[],last=(x,k)=>log(x).findLast(e=>e.kind===k)||{}
+const work=x=>x.hhRefusal?'Отказ в HH':last(x,'Этап').value||(x.status?.startsWith('Резерв')?'Резерв':x.stage||stages[0])
+const profile=v=>{try{let u=new URL(v);if(u.origin==='https://max.ru'&&/^\/u\/[a-zA-Z0-9_-]+\/?$/.test(u.pathname)&&!u.username&&!u.password)return u.origin+u.pathname}catch{}return ''}
+const act=(t,k,i='',c='')=>`<button type="button" class="${c}" data-do="${k}" data-i="${i}">${esc(t)}</button>`
+const row=x=>data.indexOf(x),person=x=>act(x.name,'open',row(x),'person'),id=x=>new URL(x.test).searchParams.get('topicId')
+const local=location.protocol==='file:', key=x=>'people-hub-work-v2-'+id(x)
+if(local)for(let x of data)try{const saved=JSON.parse(localStorage.getItem(key(x))||'[]');if(Array.isArray(saved)){let seen=new Set(log(x).map(e=>e.uid));x.hrLog=log(x).concat(saved.filter(e=>!seen.has(e.uid)))}}catch{failed=true}
+const panel=document.createElement('dialog');panel.className='drawer';document.body.append(panel)
+function save(x,kind,fields){
+ x.hrLog=[...log(x),{...fields,kind,at:new Date().toISOString(),uid:crypto.randomUUID()}];dirty=true
+ if(local)try{localStorage.setItem(key(x),JSON.stringify(x.hrLog))}catch{failed=true}
+ draw()
 }
+function downloadWork(){
+ const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ let a=document.createElement('a');a.href=u;a.download='People-Hub-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);dirty=false;draw()
+}
+window.addEventListener('beforeunload',e=>{if(dirty&&(!local||failed)){e.preventDefault();e.returnValue=''}})
+function historyOf(x){
+ let items=[{kind:'Отклик HH',at:x.date}]
+ if(x.previousRank)items.push({kind:'Предыдущий топ',value:'№ '+x.previousRank})
+ if(x.rank)items.push({kind:'Текущий топ',value:'№ '+x.rank})
+ if(x.hhRefusal)items.push({kind:'Отказ в HH',at:x.hhRefusal.date,value:x.hhRefusal.message})
+ return items.concat(log(x)).reverse().map(e=>`<div class="record"><b>${esc(e.kind)}</b> · ${esc(e.uid?new Date(e.at).toLocaleString('ru-RU'):e.at)}<p>${Object.entries(e).filter(([k,v])=>!['uid','kind','at'].includes(k)&&v).map(([,v])=>esc(v)).join(' · ')}</p></div>`).join('')
+}
+function openCard(i,mode='open'){
+ const x=data[i],closed=!!x.hhRefusal,link=profile(last(x,'Профиль MAX').value||x.maxUrl)
+ let body='',fields='',kind=''
+ const input=(key,label,type='text',req=false,v=last(x,kind)[key])=>`<label>${label}<input name="${key}" type="${type}" value="${esc(v)}" ${req?'required':''}></label>`
+ const area=(key,label,v=last(x,kind)[key])=>`<label>${label}<textarea name="${key}">${esc(v)}</textarea></label>`
+ const select=(key,label,opts,v)=>`<label>${label}<select name="${key}">${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`
+ if(mode==='max'){
+  const draft=last(x,'Черновик MAX').value||(closed?'':`Здравствуйте!\n\nСпасибо за отклик на вакансию «${x.vacancy||$('vacancy').textContent}». Подскажите, пожалуйста, когда вам удобно обсудить позицию?`)
+  body=`<h3>Личный аккаунт MAX</h3>${closed?'<p class="over">По этому отклику уже отправлен отказ в HH.</p>':''}<p>Сверьте получателя в MAX. Вставьте текст и отправьте его вручную.</p>${input('url','Ссылка из профиля MAX (необязательно)','url',false,link)}${act('Сохранить профиль','profile',i)} <small>Без ссылки найдите контакт в веб-версии MAX.</small>${area('draft','Сообщение',draft)}${act('Сохранить черновик','draft',i)} ${act('Скопировать и открыть MAX ↗','launch',i,'primary')}<p role="status" id="notice"></p>${act('Я отправила сообщение в MAX','sent',i)}<p>Отправка отмечается вручную, без подтверждения мессенджером.</p>`
+ }else if(mode==='interview'){
+  kind='Интервью';fields=input('when','Дата и время по Москве','datetime-local',true)+input('channel','Формат или ссылка','text',true)+input('who','Интервьюер','text',true)+input('due','Ответить до','date')+area('result','Протокол и решение')+'<small>Без указанного срока — два рабочих дня после встречи, исключая выходные. Приглашение не отправляется.</small>'
+ }else if(mode==='test'){
+  kind='Задание';fields=input('value','Задание','text',true)+input('who','Проверяющий','text',true)+input('due','Срок','date',true)+area('rules','Критерии')+select('state','Статус',['Черновик','Отправлено вручную','Получено','Проверено'],last(x,kind).state)+input('url','Работа кандидата или путь')+area('result','Оценка и обратная связь')
+ }else if(mode==='approval'){
+  kind='Согласование';fields=input('who','Кто принимает решение','text',true)+select('state','Решение',['На рассмотрении','Согласовано','Нужны уточнения','Не согласовано'],last(x,kind).state)+area('value','Вопрос или комментарий','')
+ }else if(mode==='stage'){
+  kind='Этап';fields=select('value','Этап в HR Hub',stages,work(x))+input('who','Ответственный','text',true,last(x,kind).who||'HR')+input('due','Следующий контакт','date')+area('note','Следующий шаг или причина')
+ }else{
+  body=`${badges(x)}<p>${esc(x.title)} · ${esc(x.company)}</p><details><summary>Зарплатные ожидания и тест HH</summary><p>${esc(x.reply)}</p><p>Доход в резюме · ${esc(x.pay||'не указан')}</p><a href="${esc(x.test)}" target="_blank" rel="noopener noreferrer">Тест HH ↗</a></details>${closed?'':act('Сменить этап','stage',i)+act('Интервью','interview',i)+act('Задание','test',i)+act('Согласование','approval',i)}${act('Связаться в MAX','max',i,'primary')}<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Резюме HH ↗</a></p>${detail(x)}<details><summary>Опыт и анкета</summary><p class="record">${esc(x.cv||x.job)}</p></details><h3>История</h3>${historyOf(x)}`
+ }
+ if(fields)body=`<form><h3>${kind}</h3>${fields}<button class="primary">Сохранить в HR Hub</button><small>Статус HH не изменится.</small></form>`
+ panel.innerHTML=`<div class="bar">${mode==='open'?'':act('← Карточка','open',i)}${act('Закрыть ×','close')}</div><h2>${esc(x.name)}</h2><small>${esc(work(x))} · № ${id(x)}</small>${body}`
+ if(fields)panel.querySelector('form').onsubmit=e=>{
+ e.preventDefault();let obj=Object.fromEntries(new FormData(e.target))
+ if(kind==='Интервью'){
+ let dt=new Date(obj.when.slice(0,10)+'T12:00:00Z')
+ if(!obj.due){for(let n=0;n<2;){dt.setUTCDate(dt.getUTCDate()+1);if(dt.getUTCDay()%6)n++}obj.due=dt.toISOString().slice(0,10)}
+ if(obj.due<obj.when.slice(0,10))return alert('Срок ответа раньше интервью.')
+ }
+ if(kind==='Задание'&&(!obj.rules.trim()||obj.state==='Проверено'&&!obj.result.trim()))return alert('Добавьте критерии, а для проверенной работы — оценку.')
+ save(x,kind,obj);openCard(i)
+ }
+ if(!panel.open)panel.showModal();panel.scrollTop=0
+}
+function jump(t,filter=0){tab=t;selected=filter;page=0;$('q').value='';$('f').selectedIndex=$('s').selectedIndex=0;$('pipeline').value='';draw()}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-do]');if(!b)return
+ const k=b.dataset.do,i=+b.dataset.i,x=data[i]
+ if(k==='tab')return jump(i,i===2?1:0)
+ if(k==='filter')return jump(1,i)
+ if(k==='flow'){jump(1);$('pipeline').value=stages[i];return draw()}
+ if(k==='download')return downloadWork()
+ if(k==='close')return panel.close()
+ if(k==='compare'){if(!chosen.has(i)&&chosen.size>=4)return alert('Можно сравнить до четырёх кандидатов.');chosen.has(i)?chosen.delete(i):chosen.add(i);return draw()}
+ if(['profile','draft','launch','sent'].includes(k)){
+ let url=panel.querySelector('[name=url]').value.trim(),v=panel.querySelector('[name=draft]').value.trim(),msg=$('notice')
+ if(k==='profile'||k==='launch'){
+ if(url&&!profile(url))return msg.textContent='Нужна ссылка вида https://max.ru/u/… из профиля кандидата.'
+ if(k==='profile'){save(x,'Профиль MAX',{value:profile(url)});return msg.textContent='Профиль сохранён.'}
+ }
+ if(!v)return msg.textContent='Напишите сообщение.'
+ if(k==='sent'){
+ if(confirm('Сообщение действительно отправлено в MAX? Получатель — '+x.name+'.')){save(x,'MAX · отправлено вручную',{value:v});openCard(i)}return
+ }
+ save(x,'Черновик MAX',{value:v})
+ if(k==='draft')return msg.textContent='Черновик сохранён.'
+ let dest=profile(url)||'https://web.max.ru/'
+ try{await navigator.clipboard.writeText(v)}catch{panel.querySelector('textarea').select();return msg.innerHTML='Скопируйте выделенный текст вручную. <a target="_blank" rel="noopener noreferrer" href="'+dest+'">Открыть MAX ↗</a>'}
+ msg.innerHTML='Текст скопирован. Если окно не открылось, <a target="_blank" rel="noopener noreferrer" href="'+dest+'">перейдите в MAX ↗</a>'
+ window.open(dest,'_blank','noopener,noreferrer');save(x,'Переход в MAX',{value:'Отправка не подтверждена'});return
+ }
+ openCard(i,k)
+})
+
+$('pipeline').innerHTML='<option value="">Все этапы</option>'+[...new Set([...stages,...data.map(work)])].map(s=>`<option>${esc(s)}</option>`).join('')
+$('pipeline').onchange=()=>{page=0;draw()}
+if(tab===2)selected=1
+function draw(){
+ filters()
+ let main=document.querySelector('main'),pool=data.filter(x=>!x.hhRefusal),top=data.filter(x=>x.rank).sort((a,b)=>a.rank-b.rank)
+ $('tabs').innerHTML=tabs.map((t,i)=>act(t+(i===3&&chosen.size?' · '+chosen.size:''),'tab',i,tab===i?'primary':'')).join('')
+ $('summary').innerHTML=`<small>${failed?'Сохранение недоступно. Скачайте копию.':local?'На этом компьютере · журнал в браузере':'Данные в этой вкладке · сохраните JSON перед выходом'}${dirty?' · Есть изменения':''}</small>`+act('Скачать реестр с историей','download')
+ $('tools').hidden=tab===0||tab===3
+ $('advanced').hidden=tab!==1
+ $('paging').hidden=tab===0||tab===3
+ $('quick').innerHTML=(tab===1?[0,10,11,12,9]:[]).map(i=>act(modes[i][0]+' · '+data.filter(modes[i][2]).length,'filter',i,selected===i?'on':'')).join('')
+ if(!tab){
+ const pending=pool.filter(x=>last(x,'Интервью').when&&!last(x,'Интервью').result)
+ const todo=pool.filter(x=>last(x,'Задание').state&&last(x,'Задание').state!=='Проверено')
+ const dates=pool.flatMap(x=>['Интервью','Задание','Этап'].map(k=>[x,k,last(x,k)])).filter(([x,k,e])=>e.due&&e.state!=='Проверено').sort((a,b)=>a[2].due.localeCompare(b[2].due))
+ const tile=(t,n,k,i)=>`<button class="tile" data-do="${k}" data-i="${i}">${t}<b>${n}</b></button>`
+ main.innerHTML=`<div class="invi"><span class="robot">••</span><div><b>Инви · Обзор подбора</b><br>В подборке ${top.length} кандидатов. ${top.filter(x=>x.batch17).length} впервые в топе. ${pending.length} интервью без протокола, ${todo.length} заданий на контроле.</div>${act('Смотреть топ →','tab',2,'primary')}</div>
+ <div class="tiles">${tile('Все отклики',data.length,'tab',1)}${tile('Добавлено 17 декабря',data.filter(x=>x.batch17).length,'filter',10)}${tile('На согласовании',pool.filter(x=>last(x,'Согласование').state==='На рассмотрении').length,'tab',6)}${tile('Отказы в HH',data.length-pool.length,'filter',9)}</div>
+ <div class="split"><div class="box"><h2>Воронка</h2><small>Этапы HR Hub · изменения не отправляются в HH</small>${[...new Set(pool.map(work))].map(s=>{let n=pool.filter(x=>work(x)===s).length;return `<button class="track" data-do="flow" data-i="${stages.indexOf(s)}">${esc(s)} · ${n}<i style="width:${100*n/data.length}%"></i></button>`}).join('')}</div>
+ <div class="box"><h2>Ближайшие сроки</h2>${dates.slice(0,6).map(([x,k,e])=>`<p>${person(x)}<br>${esc(e.due)} · ${esc(k==='Интервью'?'Ответ после интервью':k)}</p>`).join('')||'<p>Сроков пока нет. Откройте карточку, чтобы запланировать интервью или назначить задание.</p>'}${act('К кандидатам →','tab',1)}</div></div>`
+ return
+ }
+ if(tab===3){
+ const list=[...chosen].map(i=>data[i])
+ const tr=(label,fn)=>`<tr><th>${esc(label)}</th>${list.map(x=>`<td>${fn(x)}</td>`).join('')}</tr>`
+ main.innerHTML='<div class="box"><h2>Сравнение по компетенциям</h2><p>Выберите до четырёх кандидатов в списке. Пропуски означают, что в резюме нет подтверждения.</p>'+act('Выбрать в топе','tab',2)+(list.length?'<div style="overflow:auto"><table>'+tr('Кандидат',x=>person(x)+act('Убрать','compare',row(x)))+tr('Вывод',x=>esc(x.note))+tr('Уточнить',x=>esc(x.ask))+dims.map((d,i)=>tr(list[0].criteria?.[i]?.label||d,x=>esc(x.proof?.[i]||'Нет данных'))).join('')+'</table></div>':'')+'</div>';return
+ }
+ let k=tabs[tab],kind=['','','','','Интервью','Задание','Согласование'][tab]
+ let a=data.filter(x=>modes[selected][2](x)&&(!$('pipeline').value||work(x)===$('pipeline').value)&&[true,!!x.pay,!x.pay,!!x.duplicate][$('f').selectedIndex]&&[x.name,x.title,x.company,x.job,x.city,x.cv,x.reply,x.pay].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))
+ if(kind)a=a.filter(x=>last(x,kind).kind)
+ if(kind)a.sort((x,y)=>String(last(x,kind).when||last(x,kind).due||'').localeCompare(String(last(y,kind).when||last(y,kind).due||'')))
+ if(tab===7)a.sort((x,y)=>String(log(y).at(-1)?.at||y.hhRefusal?.date||'').localeCompare(String(log(x).at(-1)?.at||x.hhRefusal?.date||'')))
+ if([1,7,8,11].includes(selected))a.sort((x,y)=>x.rank-y.rank)
+ if($('s').selectedIndex)a.sort((x,y)=>x.name.localeCompare(y.name,'ru'))
+ if(page*25>=a.length)page=0
+ let n=page*25,end=Math.min(n+25,a.length)
+ main.innerHTML=(kind?'<p>Для добавления записи выберите кандидата и откройте его карточку. '+act('К списку','tab',1)+'</p>':'')+a.slice(n,end).map(x=>{
+ const i=row(x),event=last(x,kind),stage=last(x,'Этап')
+ return `<article class="entry"><div>${person(x)}<small>${esc(x.title)} · ${esc(x.company)}</small>${x.duplicate?'<small>Совпадение ФИО</small>':''}</div>
+ <div><span class="flag ${x.hhRefusal?'over':x.rank?'yes':'idle'}">${x.rank?'№ '+x.rank+' · ':''}${esc(work(x))}</span><small>${esc(stage.who||'')} ${esc(stage.due||'')}</small></div>
+ <div>${kind?esc([event.when?.replace('T',' '),event.state,event.value,event.channel,event.who,event.due?'Срок '+event.due:''].filter(Boolean).join(' · ')):tab===7?'<details><summary>События · '+(log(x).length+1+Number(!!x.rank)+Number(!!x.previousRank)+Number(!!x.hhRefusal))+'</summary>'+historyOf(x)+'</details>':act(chosen.has(i)?'✓ В сравнении':'+ Сравнить','compare',i,chosen.has(i)?'on':'')}${kind?act('Изменить',['interview','test','approval'][tab-4],i):''}</div>
+ <div>${act('Связаться в MAX','max',i,'max')}${x.hhRefusal?'<small>Отказ зафиксирован</small>':'<button data-refuse="'+i+'">Отказ через HH</button>'}</div></article>`
+ }).join('')+(a.length?'':'<div class="box">Записей пока нет. Проверьте фильтры или добавьте событие из карточки кандидата.</div>')
+ $('count').textContent=a.length?`${n+1}–${end} из ${a.length}`:'Нет совпадений'
+ $('prev').disabled=!page;$('next').disabled=end>=a.length
+}
+
+
 for(let id of ['q','f','s'])$(id).oninput=()=>{page=0;draw()}
-$('reset').onclick=()=>{selected=0;$('f').selectedIndex=$('s').selectedIndex=page=0;$('q').value='';draw()}
+$('reset').onclick=()=>jump(tab,tab===2?1:0)
 for(let id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;draw();scrollTo(0,0)}
 $('statuses').onclick=e=>{if(e.target.dataset.index!==undefined){selected=Number(e.target.dataset.index);page=0;draw()}}
-$('summary').textContent='Отклики · '+data.length+'　 В приоритете · '+data.filter(x=>x.rank).length+'　 Уточнить фикс · '+data.filter(x=>x.salary==='maybe').length
+
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-setTimeout(()=>location.reload(),1800000)
+setTimeout(()=>{if(!dirty)location.reload()},1800000)
 draw()
 }
 </script></html>
