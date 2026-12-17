@@ -44,13 +44,30 @@ $('progress').textContent='Описание опыта есть у '+data.filter
 function badges(x){return (x.status?'<span class="flag idle">'+esc(x.status)+'</span>':'')+(x.rank?'<span class="flag yes">№ '+x.rank+' · К интервью</span>':'')+(x.same?'<span class="flag maybe">Совпадение</span>':'')+'<span class="flag '+(x.salary==='ok'?'idle':x.salary)+'">'+({ok:'В пределах лимита',maybe:'Уточнить фикс',over:'Рекомендован отказ · фикс'})[x.salary]+'</span>'}
 function detail(x){return (x.note?'<div class="proof hint"><b>Почему посмотреть</b> · '+esc(x.note)+'<p><b>Уточнить</b> · '+esc(x.ask)+'</p></div>':'')+(x.proof?'<details class=proof><summary>В резюме найдены упоминания по '+x.proof.slice(0,10).filter(Boolean).length+' из 10 тем · открыть матрицу</summary><p>Фрагменты подобраны по словам. Упоминание само по себе не доказывает личную ответственность. Проверьте факты на встрече.</p>'+(x.proof[10]?'<p><b>Пример из резюме</b> · '+esc(x.proof[10])+'</p>':'')+dims.map((d,i)=>'<div class=hint><b>'+esc(x.criteria?.[i]?.label||d)+'</b><p>'+esc(x.proof[i]||'Н/Д')+'</p>'+esc(x.criteria?.[i]?.question||questions[i])+'</div>').join('')+'</details>':'<small class=proof>'+(x.empty?'В резюме нет блока опыта. Запросить примеры работы.':'Опыт ожидает разбора')+'</small>')}
 
+const sendKey=""
+const drafts=new Map()
+const dialog=document.createElement('dialog')
+dialog.style.cssText='width:min(540px,90vw);border:0;border-radius:18px;padding:24px;color:#192947'
+document.body.append(dialog)
+document.querySelector('main').onclick=e=>{
+ const b=e.target.closest('button[data-refuse]')
+ if(!b)return
+ const x=data[Number(b.dataset.refuse)],topic=new URL(x.test).searchParams.get('topicId')
+ dialog.innerHTML='<h2>Отказ · '+esc(x.name)+'</h2><p>'+esc(x.vacancy||'Вакансия HH')+' · № '+esc(topic)+'</p><form method="post" action="/review" target="_blank"><input type="hidden" name="key" value="'+sendKey+'"><input type="hidden" name="topic" value="'+esc(topic)+'"><textarea aria-label="Сообщение" name="message" required maxlength="2000" style="width:100%;height:195px;font:inherit"></textarea><p>Черновик хранится до обновления страницы. Отправка только после подтверждения в подключённом реестре.</p><button type="button" id="copyDraft">Скопировать</button> '+(sendKey?'<button type="submit">Проверить отказ в HH</button>':'<a target="_blank" rel="noopener noreferrer" href="http://localhost:8765/">Подключить HH на компьютере ↗</a><p>Запустите локальный модуль HH. После входа выберите кандидата в подключённом реестре и вставьте текст.</p>')+'</form><p><a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Резюме в HH ↗</a> <button id="closeDraft">Закрыть</button></p>'
+ const area=dialog.querySelector('textarea')
+ area.value=drafts.get(topic)??('Здравствуйте!\n\nСпасибо за интерес к вакансии'+(x.vacancy?' «'+x.vacancy+'»':'')+' и за уделённое время. Мы рассмотрели ваш отклик и решили не продолжать отбор по этой позиции.\n\nЖелаем вам успехов в поиске работы!')
+ area.oninput=()=>drafts.set(topic,area.value)
+ dialog.querySelector('#copyDraft').onclick=async ev=>{try{await navigator.clipboard.writeText(area.value);ev.target.textContent='Скопировано'}catch{area.select();ev.target.textContent='Нажмите Ctrl+C'}}
+ dialog.querySelector('#closeDraft').onclick=()=>dialog.close()
+ dialog.showModal()
+}
 let page=0
 function draw(){filters()
 let a=data.filter(x=>modes[selected][2](x)&&[true,!!x.pay,!x.pay,!!x.duplicate][$('f').selectedIndex]&&[x.name,x.title,x.company,x.job,x.city,x.cv,x.reply,x.pay].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))
 if([1,7,8].includes(selected)&&!$('s').selectedIndex)a.sort((x,y)=>x.rank-y.rank)
 if($('s').selectedIndex)a.sort((x,y)=>x.name.localeCompare(y.name,'ru'))
 let n=page*25,last=Math.min(n+25,a.length)
-document.querySelector('main').innerHTML='<article class=head><div>Кандидат и отклик</div><div>Ответ на тест · фикс на руки</div><div>В резюме</div><div>Источники</div></article>'+a.slice(n,last).map(x=>'<article><div>'+badges(x)+'<br><b>'+esc(x.name)+'</b>'+(x.cv?'<details><summary>Анкета из HH</summary><div style="white-space:pre-wrap">'+esc([x.city,x.experience,x.stage,x.cv].filter(Boolean).join('\n'))+'</div></details>':'')+'<small>'+esc(x.date)+'</small>'+(x.duplicate?'<em>Совпадает ФИО · проверьте резюме</em>':'')+'<details><summary>'+esc(x.title)+'</summary>'+esc(x.company)+'<br>'+esc(x.job)+'</details></div><div class=answer>'+esc(x.reply)+'</div><div class=pay>'+esc(x.pay||'Не указано')+'</div><div class=links><a target="_blank" rel="noopener" href="'+esc(x.test)+'">Тест ↗</a><a target="_blank" rel="noopener" href="'+esc(x.url)+'">Резюме ↗</a></div>'+detail(x)+'</article>').join('')
+document.querySelector('main').innerHTML='<article class=head><div>Кандидат и отклик</div><div>Ответ на тест · фикс на руки</div><div>В резюме</div><div>Источники</div></article>'+a.slice(n,last).map(x=>'<article><div>'+badges(x)+'<br><b>'+esc(x.name)+'</b>'+(x.cv?'<details><summary>Анкета из HH</summary><div style="white-space:pre-wrap">'+esc([x.city,x.experience,x.stage,x.cv].filter(Boolean).join('\n'))+'</div></details>':'')+'<small>'+esc(x.date)+'</small>'+(x.duplicate?'<em>Совпадает ФИО · проверьте резюме</em>':'')+'<details><summary>'+esc(x.title)+'</summary>'+esc(x.company)+'<br>'+esc(x.job)+'</details></div><div class=answer>'+esc(x.reply)+'</div><div class=pay>'+esc(x.pay||'Не указано')+'</div><div class=links><a target="_blank" rel="noopener" href="'+esc(x.test)+'">Тест ↗</a><a target="_blank" rel="noopener" href="'+esc(x.url)+'">Резюме ↗</a><button type="button" data-refuse="'+data.indexOf(x)+'">Отказ через HH</button></div>'+detail(x)+'</article>').join('')
 $('count').textContent=a.length?(n+1)+'–'+last+' из '+a.length:'Нет совпадений'
 $('prev').disabled=!page;$('next').disabled=last>=a.length
 }
