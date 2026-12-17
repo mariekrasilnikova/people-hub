@@ -19,7 +19,7 @@
 const example={"version":"HR v1","items":[{"id":"R-01","link_id":"H-01","area":"recruitment","owner":"HR","source":"demo-0","due_at":"2026-12-15T10:00:00+03:00","updated_at":"2026-12-15T09:30:00+03:00","status":"done","next_step":"Передать план выхода","evidence":"Учебный пример · выход подтверждён","decision":null,"recommendation":null,"severity":"normal"},{"id":"A-01","link_id":"H-01","area":"onboarding","owner":"ИТ","source":"demo-1","due_at":"2026-12-16T10:00:00+03:00","updated_at":"2026-12-16T09:30:00+03:00","status":"blocked","next_step":"Открыть доступ к учебному курсу","evidence":null,"decision":"Как начать вводное обучение без доступа к курсу?","recommendation":"Начать с очного знакомства с командой.","severity":"critical"},{"id":"C-01","link_id":"S-01","area":"communications","owner":"HR","source":"demo-2","due_at":"2026-12-17T10:00:00+03:00","updated_at":"2026-12-17T09:30:00+03:00","status":"waiting","next_step":"Согласовать расписание встреч","evidence":null,"decision":null,"recommendation":null,"severity":"normal"}]}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const stages='Новые|Анализ резюме|Рассмотрение HR|Первичный контакт|Телефонное интервью|Согласование|Интервью с руководителем|Тестовое задание|Финал|Проверка СБ|Оффер|Оффер принят|Выход на работу|Отказ кандидата'.split('|')
-const menu='Мой рабочий день|Подбор|Календарь|Адаптация|Коммуникации|Опросы|Аналитика|Задачи и решения|Документы|База знаний|Инви|Настройки'.split('|'),roles=['Рекрутер · HR','HR-директор','Руководитель','Сотрудник']
+const menu='Мой рабочий день|Подбор · Вакансии|Календарь|Адаптация|Коммуникации|Опросы|Аналитика|Задачи и решения|Документы|База знаний|Инви|Настройки'.split('|'),roles=['Рекрутер · HR','HR-директор','Руководитель','Сотрудник']
 let mode='demo',role=0,page=0,d,actions=[]
 const day=(date,n=0)=>new Date(Date.parse(date.slice(0,10)+'T12:00Z')+n*86400000).toISOString().slice(0,10)
 function deadline(date){let t=date;for(let i=0;i<2;){t=day(t,1);if(new Date(t).getUTCDay()%6)i++}return t}
@@ -95,10 +95,10 @@ let [i,t]=steps[n];go(i);$('section').insertAdjacentHTML('afterbegin','<article>
 function meetingLater(name){setTimeout(()=>meeting({name,id:'LOCAL-'+Date.now()}),0)}
 function search(v){$('#hits').innerHTML=['Доступы и техника · обратитесь в ИТ через HR','Ценности · уважение к коллегам и обратная связь','Регламент · после встречи дайте ответ в течение двух рабочих дней',...(d.kb||[])].filter(x=>x.toLowerCase().includes(v.toLowerCase())).map(x=>'<p>'+esc(x)+'</p>').join('')||'Совпадений нет'}
 async function readPack(file){try{let m=merge(d.rows,JSON.parse(await file.text()));d.rows=m.rows;d.conf.push(...m.conf);render();alert('Дел: '+d.rows.length+' · Конфликтов: '+d.conf.length)}catch(e){alert(e.message)}}
-function privateHH(){return '<article><div class=row><div><h2>Отклики с компьютера</h2><small>Выбранный файл читается в этой вкладке.</small></div><a href="./reader.html">Открыть реестр →</a></div></article>'}
+function privateHH(){return '<article><div class=row><div><h2>Вакансии HH</h2><small>Выберите файл вакансии с компьютера. Откроются все отклики, ответы на тест и топ-15.</small></div><a href="./reader.html">Открыть вакансию →</a></div></article>'}
 async function shareLink(){
 const url=new URL('./',location.href).href
 try{await navigator.clipboard.writeText(url);let b=document.getElementById('share');b.textContent='Ссылка скопирована';setTimeout(()=>b.textContent='Скопировать ссылку',2300)}catch{prompt('Ссылка на интерфейс без данных',url)}
 }
-load()
+if(location.hash==='#vacancies')page=1;load()
 </script></html>
