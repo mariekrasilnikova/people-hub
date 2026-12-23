@@ -62,28 +62,72 @@ body:has(.wd.rose) nav button.on{background:#fce9f0;color:#974468}body:has(.wd.s
 .lib button.recording{background:#ffe5ef;color:#902249;border-color:#c64770}
 .inviHint{margin-top:10px;font-size:16px;color:#4e5878}.inviComposer :disabled{opacity:.6}
 @media(max-width:680px){.inviComposer textarea{flex-basis:100%}.inviComposer button{flex:1}.lib .inviPanel{padding:14px}}
-</style><aside><div style="padding:8px 12px 22px"><strong>HR</strong><h2>People Hub</h2></div><nav></nav></aside><main><header></header><section></section><footer>Демонстрация · Примеры вымышлены. Изменения хранятся в этом браузере. Ссылка не передаёт записи.</footer></main><dialog></dialog>
+.hubTools,header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hubTools{padding:12px 0;justify-content:space-between}.hubTools a,.hubHit,header button.hubAlert{background:#eeeaff;color:#493884;border-radius:14px;padding:10px 15px;text-decoration:none}.hubHit{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere}.hubHit:hover{background:#dcd4ff}#hubHits{max-height:54vh;overflow:auto}#hubFind{width:100%}button:focus-visible,a:focus-visible{outline:3px solid #7361cc;outline-offset:2px}.wdItem span,.tbRow span{min-width:0;overflow-wrap:anywhere}.tbRow em{white-space:normal}</style><aside><div style="padding:8px 12px 22px"><strong>HR</strong><h2>People Hub</h2></div><nav></nav></aside><main><header></header><section></section><footer>Данные хаба сохраняются в этом браузере · Роли меняют представление</footer></main><dialog></dialog>
 <script>
-const example={"version":"HR v1","items":[{"id":"R-01","link_id":"H-01","area":"recruitment","owner":"HR","source":"demo-0","due_at":"2026-12-15T10:00:00+03:00","updated_at":"2026-12-15T09:30:00+03:00","status":"done","next_step":"Передать план выхода","evidence":"Учебный пример · выход подтверждён","decision":null,"recommendation":null,"severity":"normal"},{"id":"A-01","link_id":"H-01","area":"onboarding","owner":"ИТ","source":"demo-1","due_at":"2026-12-16T10:00:00+03:00","updated_at":"2026-12-16T09:30:00+03:00","status":"blocked","next_step":"Открыть доступ к учебному курсу","evidence":null,"decision":"Как начать вводное обучение без доступа к курсу?","recommendation":"Начать с очного знакомства с командой.","severity":"critical"},{"id":"C-01","link_id":"S-01","area":"communications","owner":"HR","source":"demo-2","due_at":"2026-12-17T10:00:00+03:00","updated_at":"2026-12-17T09:30:00+03:00","status":"waiting","next_step":"Согласовать расписание встреч","evidence":null,"decision":null,"recommendation":null,"severity":"normal"}]}
+const prefix='hub-public-demo-v1-',samples=[["R-01","demo-0"],["A-01","demo-1"],["C-01","demo-2"]],registers=[["Открыть файл вакансии","./reader.html"]]
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const stages='Новые|Анализ резюме|Рассмотрение HR|Первичный контакт|Телефонное интервью|Согласование|Интервью с руководителем|Тестовое задание|Финал|Проверка СБ|Оффер|Оффер принят|Выход на работу|Отказ кандидата'.split('|')
 const menu='Мой рабочий день|Подбор и вакансии|Календарь|Адаптация|Коммуникации|Опросы|Аналитика|Задачи и решения|Документы|База знаний|Инви|Настройки'.split('|'),roles=['Рекрутер · HR','HR-директор','Руководитель','Сотрудник']
-let mode='demo',role=0,page=0,d,actions=[]
+let role=0,page=0,d,actions=[]
 const day=(date,n=0)=>new Date(Date.parse(date.slice(0,10)+'T12:00Z')+n*86400000).toISOString().slice(0,10)
 function deadline(date){let t=date;for(let i=0;i<2;){t=day(t,1);if(new Date(t).getUTCDay()%6)i++}return t}
 function score(a){return a.length?Math.round(100*a.reduce((r,x)=>r+(x>=9?1:x<=6?-1:0),0)/a.length):'нет данных'}
 function merge(old,pack){
 if(pack.version!=='HR v1'||!Array.isArray(pack.items))throw Error('Ожидается HR v1')
 let rows=structuredClone(old),conf=[]
-const keys=Object.keys(example.items[0]).sort(),sig=x=>JSON.stringify(keys.map(k=>x[k]))
+const keys=["id","link_id","area","owner","source","due_at","updated_at","status","next_step","evidence","decision","recommendation","severity"].sort(),sig=x=>JSON.stringify(keys.map(k=>x[k]))
 for(let x of pack.items){
 if(!x||Object.keys(x).sort().join()!=keys.join()||!['open','waiting','blocked','done'].includes(x.status)||!['normal','critical'].includes(x.severity)||['id','owner','link_id','area','source','next_step'].some(k=>typeof x[k]!=='string'||!x[k].trim())||[x.updated_at,...(x.due_at===null?[]:[x.due_at])].some(t=>!/(Z|[+-]\d\d:\d\d)$/.test(t)||!isFinite(Date.parse(t)))||x.status==='done'&&!String(x.evidence||'').trim())throw Error('Проверьте поля, сроки и подтверждение закрытия '+(x?.id||''))
 let i=rows.findIndex(y=>y.id===x.id)
 if(i<0)rows.push(x);else{let diff=Date.parse(x.updated_at)-Date.parse(rows[i].updated_at);if(diff>0)rows[i]=x;else if(!diff&&sig(rows[i])!==sig(x))conf.push(x)}
 }return {rows,conf}}
-function initial(full){return {rows:full?structuredClone(example.items):[],conf:[],votes:full?[10,9,8,6]:[],jobs:full?[{name:'Менеджер по продажам',criteria:'CRM, переговоры, 1С',note:'Отдел продаж'}]:[],people:full?[{name:'Сотрудник А',job:0,id:'H-01',stage:12,cv:'CRM, переговоры'},{name:'Кандидат Б',job:0,id:'H-02',stage:6,cv:'CRM, 1С, переговоры'}]:[],plans:full?[{id:'H-01',name:'Сотрудник А',start:'2026-12-17',end:'2026-12-24',team:'Продажи',boss:'Руководитель А',goal:'Провести демонстрацию продукта',notes:[],job:'Менеджер по продажам'}]:[],events:[],posts:[],notes:[],history:[],next:'2027-03-17'}}
-const key=()=> 'hub-public-demo-v1-'+mode,today=()=>mode==='demo'?'2026-12-17':new Date(Date.now()+10800000).toISOString().slice(0,10),now=()=>mode==='demo'?Date.parse('2026-12-17T16:00:00+03:00'):Date.now()
-function load(){d=JSON.parse(localStorage.getItem(key())||'null')||initial(mode==='demo');render()}
+function initial(){return {rows:[],conf:[],votes:[],jobs:[],people:[],plans:[],events:[],posts:[],notes:[],history:[],next:day(today(),90)}}
+const key=()=>prefix+'work2',today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10),now=()=>Date.now()
+function legacy(){return ['empty','demo'].map(k=>JSON.parse(localStorage.getItem(prefix+k)||'null'))}
+function migrate(){
+ let [a,b]=legacy()
+ if(!b)return {...initial(),...a}
+ b.rows=b.rows.filter(x=>!samples.some(([id,src])=>x.id===id&&x.source===src))
+ if(b.votes.slice(0,4).join()==='10,9,8,6')b.votes.splice(0,4)
+ let shift=Number(b.jobs[0]?.name==='Менеджер по продажам'&&b.jobs[0]?.criteria==='CRM, переговоры, 1С')
+ b.jobs.splice(0,shift)
+ for(let k of ['people','plans'])b[k]=b[k].filter(x=>!['H-01','H-02'].includes(x.id)||!['Алина Ветрова','Илья Озеров'].includes(x.name))
+ if(shift&&b.people.some(x=>x.job==0)){b.jobs.unshift({name:'Уточнить вакансию',criteria:'',note:''});shift=0}
+ for(let x of b.people)x.job=Number(x.job)-shift+(a?.jobs.length||0)
+ if(b.next==='2027-03-17')b.next=day(today(),90)
+ const out={...initial(),...b,...a}
+ for(let k in b)if(Array.isArray(b[k])&&Array.isArray(a?.[k]))out[k]=a[k].concat(b[k].filter(x=>k!=='rows'||!a.rows.some(y=>y.id===x.id&&y.source===x.source&&JSON.stringify(x)===JSON.stringify(y))))
+ return out
+}
+function load(){d=JSON.parse(localStorage.getItem(key())||'null')||migrate();render()}
+function hubRows(){
+ const b=window.ygBoard
+ if(role||!b)return d.rows
+ const seen=new Set(d.rows.map(x=>x.id)),rows=d.rows.slice()
+ for(let x of b.rows){
+ if(seen.has(x.key)||seen.has(x.id))continue
+ seen.add(x.key);seen.add(x.id)
+ let column=b.columns.find(c=>c.id===x.column)?.title||'В работе'
+ rows.push({yg:true,id:x.key,owner:'YouGile · '+column,status:x.done?'done':'open',severity:!x.done&&column==='Заблокировано'?'critical':'normal',next_step:x.title,decision:x.detail,recommendation:(x.labels||[]).join(' · '),due_at:x.deadline?x.deadline.replace(' ','T')+'+03:00':null})
+ }
+ return rows
+}
+function alerts(){return active().filter(x=>x.severity==='critical'||x.status==='blocked'||x.due_at?.slice(0,10)<=today())}
+function finder(warn=false){if(role)return;
+ const w=$('dialog'),rows=warn?alerts():hubRows()
+ let hits=rows.map(x=>[x.next_step,x.owner+' · '+x.id+' · '+(x.due_at?.slice(0,10)||'Без срока'),()=>{boardTab=x.status==='done'?3:0;boardQuery=x.id;page=7;render()}])
+ if(!warn){
+ menu.forEach((v,i)=>hits.push([v,'Раздел',()=>go(i)]))
+ for(let [items,i] of [[d.jobs,1],[d.people,1],[d.events,2],[d.plans,3],[d.posts,4],[d.documents||[],8],[libItems(),9]])for(let x of items)hits.push([x.name||x.title,menu[i]+' '+(x.date||x.category||''),()=>{if(i===1){vacancyIndex=items===d.jobs?items.indexOf(x):x.job;hireFilter=-1;hireQuery=x.id?x.name:''}go(i);if(i===9)libOpen(x)},x.text])
+ for(let [title,url] of registers)hits.push([title,'Реестр',()=>location.href=url])
+ }
+ w.innerHTML='<div class="hubTools"><h2>'+(warn?'Требуют внимания':'Поиск по хабу')+'</h2>'+btn('Закрыть',()=>w.close())+'</div><input type="search" aria-label="Поиск" placeholder="Задача, раздел, имя…" id="hubFind"><div id="hubHits"></div>'
+ let input=$('#hubFind'),start=actions.length
+ input.oninput=()=>{actions.length=start;$('#hubHits').innerHTML=hits.filter(([a,b,,c])=>[a,b,c].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(([a,b,fn])=>btn(a+' · '+b,()=>{w.close();fn()},'hubHit')).join('')||'<p>'+(warn&&!input.value?'На сегодня всё спокойно':'Ничего не найдено')+'</p>'}
+ input.oninput();w.showModal();input.focus()
+}
+function sources(){return role?'':'<div class="hubTools">'+btn('＋ Задача',()=>form('Новая задача',[['Что сделать'],['Ответственный','HR'],['Срок',today(),'date']],(v,o,t)=>task('T-'+Date.now(),'HR','general',o,v,t)),'primary')+sourceText()+'</div>'}
+function sourceText(){return '<a href="./reader.html">Открыть файл вакансии →</a>'}
 function save(){try{localStorage.setItem(key(),JSON.stringify(d));let k=key()+'-backup',date=new Date().toISOString().slice(0,10);if(JSON.parse(localStorage.getItem(k)||'{}').date!==date)localStorage.setItem(k,JSON.stringify({date,data:d}))}catch{alert('Не удалось сохранить данные. Выгрузите копию.')}}
 function btn(t,f,c=''){return '<button class="'+c+'" onclick="actions['+(actions.push(f)-1)+']()">'+esc(t)+'</button>'}
 const opt=(a,i)=>a.map((x,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+esc(x)+'</option>').join('')
@@ -92,7 +136,7 @@ const one=(title,label,f,v='')=>form(title,[[label,v,'area']],f)
 function task(id,link_id,area,owner,next_step,date){if(!d.rows.some(x=>x.id===id))d.rows.push({id,link_id,area,owner,next_step,due_at:date?date+'T16:00:00+03:00':null,updated_at:new Date().toISOString(),source:'local-'+id,status:'open',evidence:null,decision:null,recommendation:null,severity:'normal'})}
 function addPlan(p,start,end,team,boss,goal){if(d.plans.some(x=>x.id===p.id))return;d.plans.push({id:p.id,name:p.name,start,end,team,boss,goal,job:d.jobs[p.job].name,notes:[]});['Кадры|Подтвердить оформление','ИТ|Выдать технику и доступы','АХО|Подготовить место','Руководитель|Подготовить цели и решить вопрос о наставнике','HR|Письмо, первый день, набор и анонс','Рекрутер|Проверить готовность'].forEach((v,i)=>task(p.id+'-prep'+i,p.id,'onboarding',...v.split('|'),day(start,-1)));p.stage=11}
 function shift(x,t){let delta=(Date.parse(t)-Date.parse(x.start))/86400000;let changes=[x.start+' → '+t];for(let y of d.rows.filter(y=>y.id.startsWith(x.id+'-prep')&&y.status!=='done')){let old=y.due_at;y.due_at=day(old,delta)+old.slice(10);y.updated_at=new Date().toISOString();changes.push(y.owner+' '+old.slice(0,10)+' → '+y.due_at.slice(0,10))}x.start=t;x.notes.push(changes.join(' · '));return changes}
-const active=()=>d.rows.filter(x=>x.status!=='done').sort((a,b)=>Number(b.severity==='critical')-Number(a.severity==='critical')||String(a.due_at).localeCompare(String(b.due_at)))
+const active=()=>hubRows().filter(x=>x.status!=='done').sort((a,b)=>Number(b.severity==='critical')-Number(a.severity==='critical')||String(a.due_at||'9999').localeCompare(String(b.due_at||'9999')))
 const late=x=>x.due_at&&Date.parse(x.due_at)<now()&&x.status!=='done'
 const cards=a=>'<div class=grid>'+a.map(([n,v])=>'<article><small>'+n+'</small><div class=num>'+esc(v)+'</div></article>').join('')+'</div>'
 function tasks(rows){return rows.map(x=>'<div class=line><div class=row><em class="'+(late(x)||x.severity==='critical'?'red':'')+'">'+esc(x.id)+' · '+(x.status==='done'?'Подтверждено':x.severity==='critical'?'Критично · остановлено':late(x)?'Просрочено':esc(x.status))+'</em><small>'+esc(x.owner)+' · '+esc(x.due_at?.slice(0,16).replace('T',' ')||'Уточнить срок')+'</small></div><h3>'+esc(x.next_step)+'</h3>'+ (x.decision?'<p>'+esc(x.decision)+' '+esc(x.recommendation)+'</p>':'')+(x.id==='A-01'?'<p>До решения руководителя выберите доступный формат обучения.</p>':'')+(x.status==='done'?esc(x.evidence):(role===1?btn('Записать решение',()=>one('Решение HRD','Решение или доработка',v=>{x.recommendation=v;x.status='waiting';x.updated_at=new Date().toISOString();d.history.push(x.id+' · '+v)})):x.status==='blocked'?'<b>Ожидает решения HRD</b>':btn('Подтвердить результат',()=>one('Закрыть дело','Чем подтверждён результат?',v=>{x.evidence=v;x.status='done';x.updated_at=new Date().toISOString()}))))+'</div>').join('')||'Открытых дел нет'}
@@ -105,7 +149,7 @@ const w=$('dialog');w.innerHTML='<button onclick="this.closest(&quot;dialog&quot
 function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 let vacancyIndex=0,hireFilter=-1,hireQuery=''
 function hiring(){
- const local=false,href='./reader.html#director',extra='./reader.html'
+ const href=registers[0][1]
  let theme='lilac'
  try{const t=JSON.parse(localStorage.getItem('hub-day-style-v1')||'{}').theme;if(['sea','rose'].includes(t))theme=t}catch{}
  const click=(html,fn,c='')=>`<button type="button" class="${c}" onclick="actions[${actions.push(fn)-1}]()">${html}</button>`
@@ -115,7 +159,7 @@ function hiring(){
  function newJob(){form('Заявка на согласование',[['Должность'],['Критерии через запятую'],['Найм, перераспределение или автоматизация · часы, затраты и риски','','area']],(name,criteria,note)=>{vacancyIndex=d.jobs.length;hireFilter=-1;hireQuery='';d.jobs.push({name,criteria,note});task('V-'+d.jobs.length,'V-'+d.jobs.length,'recruitment','HRD','Рассмотреть заявку · '+name,today())})}
  if(!d.jobs[vacancyIndex])vacancyIndex=0
  const k=vacancyIndex,j=d.jobs[k],people=d.people.filter(p=>p.job===k)
- function edit(p){form(p?'Изменить карточку':'Добавить кандидата',p?[['Вымышленное имя',p.name],['Текст резюме',p.cv,'area']]:[['Вымышленное имя'],['ID отклика или локальный код'],['Текст резюме','','area']],(...a)=>{
+ function edit(p){form(p?'Изменить карточку':'Добавить кандидата',p?[['Имя кандидата',p.name],['Текст резюме',p.cv,'area']]:[['Имя кандидата'],['ID отклика или локальный код'],['Текст резюме','','area']],(...a)=>{
  if(p){p.name=a[0];p.cv=a[1];return}
  let [name,id,cv]=a,existing=d.people.find(x=>x.id===id)
  if(existing)throw Error('Код уже используется. Откройте существующую карточку.')
@@ -129,14 +173,14 @@ function hiring(){
  w.innerHTML=`<div class="row"><small>${esc(j.name)} · ${esc(p.id)}</small>${btn('Закрыть ×',()=>w.close())}</div><h2>${esc(p.name)}</h2>${p.reason?`<p>Архив · ${esc(p.reason)}</p>${btn('Вернуть из архива',close(()=>{delete p.reason;hireFilter=-1;render()}))}`:`<label>Этап<select aria-label="Этап кандидата" onchange="this.closest('dialog').close();hireFilter=-1;move(${d.people.indexOf(p)},+this.value)">${opt(stages,p.stage)}</select></label>${btn('Интервью',close(()=>meeting(p)),'primary')}${btn('В архив',close(()=>one('В архив','Причина',v=>{p.reason=v;hireFilter=-1})))}`} ${btn('Изменить',close(()=>edit(p)))}<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.cv)}</p><b>Совпадения по словам · ${words.length-missing.length} из ${words.length}</b>${missing.map(v=>'<p>Какой у вас опыт по теме «'+esc(v)+'»?</p>').join('')}`
  w.showModal()
  }
- const hero=`<a class="jobHero" href="${href}"><div><small>${local?'Рабочая вакансия · на компьютере':'Демо · вымышленные кандидаты'}</small><h2>Директор по производству</h2><span class="jobOpen">Открыть воронку　→</span></div><div class="jobArt" aria-hidden="true"><i></i><i></i><i></i></div></a>`
- const sub=`<a class="jobImport" href="${extra}">${icon(local?0:6)}<b>${local?'Демо для коллег':'Открыть свой реестр'}</b><small>${local?'Без рабочих данных':'Файл с компьютера'}</small>${arrow}</a>`
+ const hero=`<a class="jobHero" style="grid-column:1/-1" href="${href}"><div><small>На устройстве</small><h2>${registers[0][0]}</h2><span class="jobOpen">Открыть →</span></div><div class="jobArt"><i></i><i></i><i></i></div></a>`
+ const sub=''
  let h=`<div class="wd hire ${theme}"><div class="jobHead"><h1>Подбор и вакансии</h1>${click('＋ Вакансия',newJob,'jobNew')}</div><div class="jobSpot">${hero}${sub}</div>`
- if(!j)return h+`<div class="jobBox">${btn('Создать первую учебную вакансию',newJob)}</div></div>`
+ if(!j)return h+`<div class="jobBox">${btn('Создать первую вакансию',newJob)}</div></div>`
  const stats=labels.map((t,i)=>click(`<span>${icon(i)}</span><b>${people.filter(p=>group(p)===i).length}</b><small>${t}</small>`,()=>{hireFilter=hireFilter===i?-1:i;hireQuery='';render()},'jobStage g'+i+(hireFilter===i?' picked':''))).join('')
  const show=p=>hireFilter===-1||group(p)===hireFilter
  const rows=people.filter(show).map(p=>click(`<span class="initial">${esc(p.name.slice(0,1).toUpperCase())}</span><b>${esc(p.name)}</b><span class="tag g${group(p)}">${esc(p.reason?'В архиве':stages[p.stage])}</span>${arrow}`,()=>card(p),'jobRow').replace('<button ',()=>'<button data-code="'+esc(p.id)+'" ')).join('')
- return h+`<div class="jobBox"><div class="jobHead"><div><small>Учебная воронка</small><select aria-label="Учебная вакансия" onchange="vacancyIndex=+this.value;hireFilter=-1;hireQuery='';render()">${opt(d.jobs.map(x=>x.name),k)}</select></div><div>${click('Профиль вакансии',()=>{let w=$('dialog');w.innerHTML='<div class=row><h2>'+esc(j.name)+'</h2>'+btn('Закрыть ×',()=>w.close())+'</div><p>'+esc(j.note)+'</p><b>Критерии</b><p>'+esc(j.criteria)+'</p>';w.showModal()})}${click('＋ Кандидат',()=>edit(),'jobNew')}</div></div><div class="jobSteps">${stats}</div>
+ return h+`<div class="jobBox"><div class="jobHead"><div><small>Моя воронка</small><select aria-label="Моя вакансия" onchange="vacancyIndex=+this.value;hireFilter=-1;hireQuery='';render()">${opt(d.jobs.map(x=>x.name),k)}</select></div><div>${click('Профиль вакансии',()=>{let w=$('dialog');w.innerHTML='<div class=row><h2>'+esc(j.name)+'</h2>'+btn('Закрыть ×',()=>w.close())+'</div><p>'+esc(j.note)+'</p><b>Критерии</b><p>'+esc(j.criteria)+'</p>';w.showModal()})}${click('＋ Кандидат',()=>edit(),'jobNew')}</div></div><div class="jobSteps">${stats}</div>
  <div class="jobHead"><div>${click('Все · '+people.length,()=>reset(k),hireFilter===-1?'allOn':'')}${hireFilter>=0?click(labels[hireFilter]+' ×',()=>reset(k),'allOn'):''}</div><input id="hireSearch" aria-label="Поиск по имени или коду" placeholder="Поиск по имени или коду" type="search" value="${esc(hireQuery)}"></div>
  <div id="hireList">${rows}</div><div id="jobEmpty" ${rows?'hidden':''}>${people.length?btn('Нет совпадений · сбросить',()=>reset(k)):btn('Добавить первого кандидата →',()=>edit())}</div></div></div>`
 }
@@ -194,7 +238,7 @@ function metrics(){
  const w=$('dialog'),votes=d.votes,n=votes.length,v=score(votes),index=n?(v>0?'+':'')+v:'—'
  const tap=(html,fn,c='')=>`<button type="button" class="${c}" onclick="actions[${actions.push(fn)-1}]()">${html}</button>`
  const open=active().filter(x=>!role||x.decision||x.severity==='critical'),urgent=open.filter(x=>x.severity==='critical'),overdue=open.filter(late)
- const due=d.rows.filter(x=>x.due_at&&Date.parse(x.due_at)<=now()),passed=d.plans.filter(x=>x.result),ongoing=d.plans.filter(x=>!x.result)
+ const due=hubRows().filter(x=>x.due_at&&Date.parse(x.due_at)<=now()),passed=d.plans.filter(x=>x.result),ongoing=d.plans.filter(x=>!x.result)
  const fmt=s=>new Date(s).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Moscow'})
  const outcomes=[
  ['Испытание пройдено',passed,x=>x.passed,'Планы с итоговым решением',3],
@@ -258,7 +302,7 @@ function workday(){
  $('#wdForm').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);try{localStorage.setItem(prefs,JSON.stringify({name:fd.get('user').trim(),theme:fd.get('shade')}))}catch{return alert('Браузер не разрешил сохранение.')};w.close();render()}
  }
  function addTask(){form('Новая задача',[['Что сделать'],['Ответственный','HR'],['Срок',date,'date']],(v,o,t)=>task('T-'+Date.now(),'HR','general',o,v,t))}
- function taskInfo(x){
+ function taskInfo(x){if(x.yg)return popup(x.next_step,'<p>'+esc(x.owner)+' · '+esc(x.due_at?.slice(0,16).replace('T',' ')||'Без срока')+'</p><p>'+esc(x.decision)+'</p>'+action('Все задачи →',()=>{w.close();go(7)}))
  popup(x.next_step,`<p>${esc(x.owner)} · ${x.due_at?short(x.due_at)+' · '+esc(x.due_at.slice(11,16)):'Уточнить срок'}</p>${x.decision?'<b>'+esc(x.decision)+'</b>':''}<p>${esc(x.recommendation)}</p>${x.status==='blocked'?'<p>Ожидает решения HRD</p>':action('Подтвердить результат',()=>{w.close();one('Закрыть дело','Чем подтверждён результат?',v=>{x.evidence=v;x.status='done';x.updated_at=new Date().toISOString()})},'primary')}${action('Все задачи →',()=>{w.close();go(7)})}`)
  }
  const items=dt=>[...d.events.filter(e=>e.date===dt).map(e=>[e.time,e.name,e.channel,2]),...d.plans.filter(p=>p.start===dt).map(p=>['Выход',p.name,p.job,3]),...d.plans.filter(p=>!p.result&&day(p.end,-7)===dt).map(p=>['Контроль',p.name,'До конца испытания 7 дней',3])]
@@ -269,20 +313,20 @@ popup(['Открытые дела','Просрочено','Критически�
 }
  const week=Array.from({length:7},(_,i)=>{let n=i-((new Date(todayKey+'T12:00Z').getUTCDay()+6)%7),dt=day(todayKey,n);return action(`<span>${short(dt,{weekday:'short'})}</span><b>${+dt.slice(-2)}</b><i${items(dt).length?' class="has"':''}></i>`,()=>{dayOffset=n;render()},(date===dt?'picked ':'')+(n===0?'current':''))}).join('')
  const metric=(label,val,k,fn)=>action(`<span class="wdIcon">${icon(k)}</span><span class="wdCount">${val}</span><span>${label}</span>${arrow}`,fn,'wdStat s'+k)
- const job='./reader.html#director'
+ const job=registers[0][1]
  return `<div class="wd ${style}">
  <div class="wdHero"><div class="wdArt" aria-hidden="true"><svg viewBox="0 0 560 160" preserveAspectRatio="none"><circle cx="360" cy="89" r="77" fill="white" opacity=".42"/><circle cx="360" cy="89" r="68" fill="none" stroke="white"/><path fill="var(--petal)" d="M75 160Q210 85 310 113T560 44V160Z"/><path fill="var(--wave)" d="M0 160C190 157 223 42 356 98S493 123 560 68V160Z"/><path d="M78 160C200 129 238 44 380 107S510 83 560 83" fill="none" stroke="white" opacity=".8"/><path fill="var(--deep)" opacity=".36" d="M220 160C354 147 390 71 560 128V160Z"/><path fill="#fff" d="M240 27q1 14 14 15-13 2-14 15-2-13-15-15 14-1 15-15M462 62q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11"/></svg></div>
  <div class="wdHello"><small>${esc(short(todayKey,{weekday:'long',day:'numeric',month:'long'}))} · МСК</small><h1>${user?'Привет, '+esc(user)+'!':'Мой рабочий день'}</h1>
  ${action(icon(7)+'Задача',addTask,'wdAdd')}${action(icon(0)+'Интервью',()=>form('Интервью · без отправки приглашения',[['Имя кандидата'],['Дата',date,'date'],['Время МСК','11:00','time'],['Канал','Видеовстреча']],(name,dt,time,channel)=>{let id='M-'+Date.now();d.events.push({name,date:dt,time,channel,id});task(id,'LOCAL-'+id,'recruitment','Рекрутер','Дать ответ · '+name,deadline(dt))}),'wdMeet')}</div>
  ${action(`<span class="bot" style="animation-play-state:${d.pause?'paused':'running'}"><b></b><i></i></span><span>Инви ↗</span>`,()=>go(10),'wdBot')}
  ${action(icon(6)+'<span>Мой стиль</span>',customize,'wdStyle')}</div>
- <div class="wdMetrics">${metric('Открытые дела',activeList.length,1,()=>listDay(0))}${metric('Просрочено',activeList.filter(late).length,3,()=>listDay(1))}${metric('Критические риски',risks.length,2,()=>listDay(2))}${metric('Встречи сегодня',meet.length,0,()=>go(2))}</div>
+ ${sources()}<div class="wdMetrics">${metric('Открытые дела',activeList.length,1,()=>listDay(0))}${metric('Просрочено',activeList.filter(late).length,3,()=>listDay(1))}${metric('Критические риски',risks.length,2,()=>listDay(2))}${metric('Встречи сегодня',meet.length,0,()=>go(2))}</div>
  <div class="wdGrid"><div class="wdPanel"><div class="wdHead"><h2>В фокусе</h2>${action('Все задачи →',()=>go(7))}</div>
  ${activeList.slice(0,3).map(x=>action(`<i></i><span><b>${esc(x.next_step)}</b><small>${esc(x.owner)} · ${x.due_at?short(x.due_at)+' в '+esc(x.due_at.slice(11,16)):'Уточнить срок'}</small></span><em>${x.severity==='critical'?'Критично':late(x)?'Просрочено':'В работе'}</em>${arrow}`,()=>taskInfo(x),'wdItem '+(x.severity==='critical'?'urgent':late(x)?'warn':''))).join('')||action('Добавить первую задачу →',addTask,'wdEmpty')}
  </div><div class="wdPanel"><div class="wdHead"><h2>${dayOffset?short(date):'Сегодня'}</h2>${action(dayOffset?'Сегодня':'Календарь →',()=>{if(dayOffset){dayOffset=0;render()}else go(2)})}</div><div class="wdWeek">${week}</div>
  ${schedule.slice(0,3).map(([time,name,sub,n])=>action(`<strong>${esc(time)}</strong><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${arrow}`,()=>go(n),'wdEvent')).join('')||action('Свободно · открыть календарь →',()=>go(2),'wdEmpty')}
  ${schedule.length>3?action('Все события · '+schedule.length,()=>popup('События',schedule.map(([t,v,s,n])=>action(esc(t+' · '+v+' · '+s),()=>{w.close();go(n)})).join(''))):''}</div></div>
- <div class="wdLinks"><a href="${job}">${icon(4)}<span><small>${personal?'Рабочая вакансия · локально':'Демонстрация · вымышленные данные'}</small><b>Директор по производству</b></span><span class="wdNext">→</span></a>${action(icon(5)+`<span><small>Адаптация</small><b>Активные планы · ${d.plans.filter(x=>!x.result).length}</b></span>${arrow}`,()=>go(3))}</div></div>`
+ <div class="wdLinks"><a href="${job}">${icon(4)}<span><small>На устройстве</small><b>${registers[0][0]}</b></span><span class="wdNext">→</span></a>${action(icon(5)+`<span><small>Адаптация</small><b>Активные планы · ${d.plans.filter(x=>!x.result).length}</b></span>${arrow}`,()=>go(3))}</div></div>`
 }
 
 
@@ -393,7 +437,7 @@ let boardTab=0,boardQuery=''
 function taskBoard(){
  let theme='lilac'
  try{const t=JSON.parse(localStorage.getItem('hub-day-style-v1')||'{}').theme;if(['sea','rose'].includes(t))theme=t}catch{}
- const live=active(),done=d.rows.filter(x=>x.status==='done').sort((x,y)=>String(y.updated_at).localeCompare(String(x.updated_at)))
+ const live=active(),done=hubRows().filter(x=>x.status==='done').sort((x,y)=>String(y.updated_at).localeCompare(String(x.updated_at)))
  const sets=[live,live.filter(late),live.filter(x=>x.severity==='critical'),done],names=['Открытые','Просрочено','Критичные','Завершены']
  const tap=(html,fn,c,pressed)=>`<button type="button" class="${c}" aria-pressed="${pressed}" onclick="actions[${actions.push(fn)-1}]()">${html}</button>`
  const select=i=>{boardTab=i;boardQuery='';render()}
@@ -402,9 +446,9 @@ function taskBoard(){
  const due=x=>x.due_at?new Date(x.due_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'Без срока'
  function item(x){
  const closed=x.status==='done',blocked=x.status==='blocked',risk=x.severity==='critical',history=d.history.filter(t=>String(t).startsWith(x.id+' · '))
- const status=closed?'Готово':blocked?'Ждёт HRD':history.length?'Есть решение':x.status==='waiting'?'Ожидание':'В работе'
+ const status=x.yg?esc(x.owner.split(' · ').slice(1).join(' · ')):closed?'Готово':blocked?'Ждёт HRD':history.length?'Есть решение':x.status==='waiting'?'Ожидание':'В работе'
  const key=esc([x.id,x.owner,x.next_step,x.decision,x.recommendation,x.evidence,...history].join(' ').toLowerCase()).replaceAll('"','&quot;')
- const change=role?btn(history.length?'Дополнить решение':'Записать решение',()=>one('Решение HRD','Решение или доработка',v=>{x.recommendation=v;x.status='waiting';x.updated_at=new Date().toISOString();d.history.push(x.id+' · '+v)}),'jobNew'):blocked?'<small>Ожидает решения HRD</small>':btn('Подтвердить результат',()=>one('Закрыть задачу','Чем подтверждён результат?',v=>{x.evidence=v;x.status='done';x.updated_at=new Date().toISOString()}),'jobNew')
+ const change=x.yg?'<small>Статус меняется в YouGile</small>':role?btn(history.length?'Дополнить решение':'Записать решение',()=>one('Решение HRD','Решение или доработка',v=>{x.recommendation=v;x.status='waiting';x.updated_at=new Date().toISOString();d.history.push(x.id+' · '+v)}),'jobNew'):blocked?'<small>Ожидает решения HRD</small>':btn('Подтвердить результат',()=>one('Закрыть задачу','Чем подтверждён результат?',v=>{x.evidence=v;x.status='done';x.updated_at=new Date().toISOString()}),'jobNew')
  return `<details class="tbRow ${closed?'tbDone':risk?'tbRisk':late(x)?'tbLate':''}" data-find="${key}"><summary><i></i><span><b>${esc(x.next_step)}</b><small>${esc(x.owner)}${risk&&!closed?' · Критично':''}</small></span><time>${late(x)?'Просрочено · ':''}${due(x)}</time><em>${status}</em></summary>
  <div class="tbDetail"><small>${esc(x.id)} · МСК</small>
  ${x.decision?'<p><b>'+esc(x.decision)+'</b></p>':''}
@@ -414,7 +458,7 @@ function taskBoard(){
  }
  const journal=()=>{const w=$('dialog');w.innerHTML='<div class="wd survey '+theme+'"><div class="svTitle"><h2>История решений</h2>'+btn('Закрыть',()=>w.close(),'calTag')+'</div><div class="svScroll">'+([...d.history].reverse().map(t=>{const x=d.rows.find(v=>String(t).startsWith(v.id+' · '));return '<p>'+(x?'<b style="width:auto">'+esc(x.next_step)+'</b><br>':'')+esc(t)+'</p>'}).join('')||'Решений пока нет')+'</div></div>';w.showModal()}
  return `<div class="wd hire survey insight tb ${theme}"><div class="jobHead"><h1>Задачи и решения</h1>${btn('＋ Задача',add,'jobNew')}</div>
- <div class="anTiles">${sets.map((list,i)=>tap('<span>'+names[i]+'</span><strong>'+list.length+'</strong>',()=>select(i),'anTile',i===boardTab)).join('')}</div>
+ ${role?"":sourceText()}<div class="anTiles">${sets.map((list,i)=>tap('<span>'+names[i]+'</span><strong>'+list.length+'</strong>',()=>select(i),'anTile',i===boardTab)).join('')}</div>
  ${tap('<span>Выполнено <b>'+done.length+' из '+total+'</b></span><i><i style="width:'+(total?100*done.length/total:0)+'%"></i></i>',()=>select(3),'tbProgress',boardTab===3)}
  <div class="calBox"><div class="jobHead"><h2>${names[boardTab]} · <span id="tbCount">${rows.length}</span></h2><input id="tbQuery" type="search" aria-label="Поиск по задаче или ответственному" placeholder="Задача или ответственный" oninput="filterBoard(this.value)">${btn('Решения HRD · '+d.history.length,journal,'calTag')}</div>
  ${rows.map(item).join('')}<div id="tbEmpty" ${rows.length?'hidden':''}><p>Задач нет</p>${btn('К открытым',()=>select(0),'calTag')}</div></div></div>`
@@ -516,7 +560,7 @@ function inviProposal(value,kind){
  const when=match?.[1].toLowerCase()
  const due=!when?date:when.includes('.')?when.split('.').reverse().join('-'):when.includes('-')?when:day(date,['сегодня','завтра','послезавтра'].indexOf(when))
  const title=text.replace(match?.[0]||'','').trim()
- form('Новая задача · '+(mode==='demo'?'демонстрация':'локальная база'),[['Что сделать',title],['Ответственный','HR'],['Срок',due,'date']],(name,owner,at)=>{
+ form('Новая задача · '+'локальная база',[['Что сделать',title],['Ответственный','HR'],['Срок',due,'date']],(name,owner,at)=>{
  if(active().some(r=>r.next_step===name&&r.owner===owner&&r.due_at?.slice(0,10)===at))throw Error('Такая открытая задача уже есть')
  task('T-'+Date.now(),'HR','general',owner,name,at)
  inviDraft='';(d.inviChat??=[]).push({role:'assistant',content:'Задача сохранена · '+name+' · '+owner+' · '+at})
@@ -542,7 +586,7 @@ async function inviSend(){
  left-=m.content.length;messages.unshift({role:m.role,content:m.content})
  }
  while(messages[0].role!=='user')messages.shift()
- const context='Сегодня '+inviClock()+'. '+(mode==='demo'?'Учебные примеры. ':'')+'Открыто дел '+active().length+', просрочено '+active().filter(late).length+'. '+active().slice(0,3).map(r=>r.next_step+' · '+(r.due_at?.slice(0,10)||'без срока')).join(' / ')
+ const context='Сегодня '+inviClock()+'. '+''+'Открыто дел '+active().length+', просрочено '+active().filter(late).length+'. '+active().slice(0,3).map(r=>r.next_step+' · '+(r.due_at?.slice(0,10)||'без срока')).join(' / ')
  inviBusy='Инви готовит ответ…';inviDraft='';inviUpdate()
  try{
  const text=await inviRequest(messages,context)
@@ -591,7 +635,7 @@ const libDue=x=>!!x.check&&x.check<=today()
 const libMatch=(x,q)=>q.toLowerCase().trim().split(/\s+/).every(k=>(x.title+' '+x.text+' '+x.category).toLowerCase().includes(k))
 function libItems(){
  const base=[['Доступы и техника','Обратитесь в ИТ через HR.','Адаптация'],['Ценности','Уважение к коллегам и обратная связь.','Команда'],['Обратная связь после встречи','Пример · договоритесь с кандидатом о сроке обратной связи.','Подбор']]
- return [...base.map(([title,text,category],i)=>({title,text,category,...d.libEdits?.[i],base:i,id:'base'+i})),...(d.kb||[]).map((v,i)=>({...typeof v==='string'?{title:v.slice(0,55),text:v,category:'Заметки'}:v,index:i,id:'note'+i}))]
+ return [...base.map(([title,text,category],i)=>({title,text,category,...d.libEdits?.[i],base:i,id:'base'+i})).filter(x=>d.libEdits?.[x.base]),...(d.kb||[]).map((v,i)=>({...typeof v==='string'?{title:v.slice(0,55),text:v,category:'Заметки'}:v,index:i,id:'note'+i}))]
 }
 function libEdit(x={}){
  if(role)return
@@ -660,15 +704,15 @@ function inviView(){
  const a=active(),q=inviQuery.trim().replace(/^(открой|найди|покажи)\s+/i,'')
  const stats=[['Открытые дела',a.length],['Просрочено',a.filter(late).length],['Критические риски',a.filter(x=>x.severity==='critical').length]]
  const hits=q?libItems().filter(x=>libMatch(x,q)):[]
- return '<div class="wd hire lib '+libTheme()+'"><div class="jobHead"><h1>Инви</h1>'+btn(d.pause?'Включить анимацию':'Пауза анимации',()=>{d.pause=!d.pause;render()})+'</div><div class="inviStage">'+libTap('<span class="bot"><b></b><i></i></span>',()=>focusDay(0),'inviOrb','Открыть дела')+'<div><small>Сводка дня · '+today().split('-').reverse().join('.')+'</small><h2>'+esc(inviBrief())+'</h2>'+btn('К задаче →',()=>focusDay(a.some(x=>x.severity==='critical')?2:0),'libOn')+btn('Озвучить',inviSpeak)+'<small id="voiceNote" role="status"></small></div></div>'+inviPanel()+'<div class="libGrid">'+stats.map(([name,count],i)=>libTap('<strong>'+count+'</strong><span>'+name+' ↗</span>',()=>focusDay(i),'inviStat')).join('')+'</div>'+'<div class="libBar">'+[['Вакансии',1],['Календарь',2],['Задачи',7],['База знаний',9]].map(([k,i])=>btn(k,()=>go(i))).join('')+btn('Экскурсия',()=>tour(0))+'</div>'+(q?'<article aria-live="polite"><h2>База знаний · '+hits.length+'</h2>'+ (hits.length?hits.map(x=>btn(x.title+' →',()=>libOpen(x))).join(''):'Попробуйте другое слово')+btn('Очистить',()=>{inviQuery='';render()})+'</article>':'')+'</div>'
+ return '<div class="wd hire lib '+libTheme()+'"><div class="jobHead"><h1>Инви</h1>'+btn(d.pause?'Включить анимацию':'Пауза анимации',()=>{d.pause=!d.pause;render()})+'</div><div class="inviStage">'+libTap('<span class="bot"><b></b><i></i></span>',()=>focusDay(0),'inviOrb','Открыть дела')+'<div><small>Сводка дня · '+today().split('-').reverse().join('.')+'</small><h2>'+esc(inviBrief())+'</h2>'+btn('К задаче →',()=>focusDay(a.some(x=>x.severity==='critical')?2:0),'libOn')+btn('Озвучить',inviSpeak)+'<small id="voiceNote" role="status"></small></div></div>'+inviPanel()+'<div class="libGrid">'+stats.map(([name,count],i)=>libTap('<strong>'+count+'</strong><span>'+name+' ↗</span>',()=>focusDay(i),'inviStat')).join('')+'</div>'+'<div class="libBar">'+[['Вакансии',1],['Календарь',2],['Задачи',7],['База знаний',9]].map(([k,i])=>btn(k,()=>go(i))).join('')+btn('Поиск',()=>finder())+'</div>'+(q?'<article aria-live="polite"><h2>База знаний · '+hits.length+'</h2>'+ (hits.length?hits.map(x=>btn(x.title+' →',()=>libOpen(x))).join(''):'Попробуйте другое слово')+btn('Очистить',()=>{inviQuery='';render()})+'</article>':'')+'</div>'
 }
 
 function render(){
 if(page!==10||role)inviLeave();inviStop();save();actions=[]
-let allowed=[[0,1,2,3,4,5,6,7,8,9,10,11],[6,7],[3],[3,9]][role]
+let allowed=[[0,7,2,1,3,4,5,6,8,9,10,11],[6,7],[3],[3,9]][role]
 if(!allowed.includes(page))page=allowed[0]
 $('nav').innerHTML=allowed.map(i=>(role?'':({0:'<small>Сегодня</small>',1:'<small>Работа с людьми</small>',4:'<small>Команда</small>',8:'<small>Сервис</small>'}[i]||''))+btn(menu[i],()=>go(i),page===i?'on':'')).join('')
-$('header').innerHTML='<small>'+today()+' · МСК · '+(mode==='demo'?'Демонстрация':'Пустая база · тест')+'</small><select aria-label="Роль" onchange="switchHubRole(this.value)">'+opt(roles,role)+'</select>'
+$('header').innerHTML='<small>'+today()+' · МСК · '+'На устройстве'+'</small><select aria-label="Роль" onchange="switchHubRole(this.value)">'+opt(roles,role)+'</select>'
 let a=active(),crit=a.filter(x=>x.severity==='critical'),hero='<div class=hero><div class=bot style="animation-play-state:'+(d.pause?'paused':'running')+'"><b></b><i></i></div><div><b>Инви · Сводка дня</b><br>'+esc(crit[0]?.decision||a[0]?.next_step||'Все задачи завершены')+'<br>'+esc(crit[0]?.recommendation||'')+'</div></div>'
 
 let h='<h1>'+esc(role===3?'Мой план':role===2?'Цели команды':role===1&&page===6?'Сводка HRD':menu[page])+'</h1>'
@@ -684,9 +728,9 @@ case 7:h=taskBoard();break
 case 8:h=documentsView();break
 case 9:h=libraryView();break
 case 10:h=inviView();break
-case 11:h+='<article><h2>Данные на этом устройстве</h2>'+btn(mode==='demo'?'Открыть пустую тестовую базу':'К демонстрации',()=>{mode=mode==='demo'?'empty':'demo';page=0;load()})+btn('Скачать полную копию',()=>download('Hub.json',d))+btn('Копия за день',()=>download('Backup.json',JSON.parse(localStorage.getItem(key()+'-backup'))))+btn(d.pause?'Включить анимацию Инви':'Остановить анимацию Инви',()=>{d.pause=!d.pause;render()})+'</article><article><h2>Обмен HR v1</h2><input type=file accept=".json" onchange="readPack(this.files[0])">'+btn('Экспорт HR v1',()=>download('HR-v1.json',{version:'HR v1',items:d.rows}))+d.conf.map((x,i)=>'<p>Конфликт '+esc(x.id)+'</p>'+esc(JSON.stringify([d.rows.find(y=>y.id===x.id),x]))+btn('Оставить текущую',()=>{d.conf.splice(i,1);render()})+btn('Выбрать входящую',()=>{d.rows[d.rows.findIndex(y=>y.id===x.id)]=x;d.conf.splice(i,1);render()})).join('')+'</article>';break}
+case 11:h+='<article><h2>Данные на этом устройстве</h2>'+btn('Прежние базы',()=>download('Archive.json',legacy()))+btn('Скачать полную копию',()=>download('Hub.json',d))+btn('Копия за день',()=>download('Backup.json',JSON.parse(localStorage.getItem(key()+'-backup'))))+btn(d.pause?'Включить анимацию Инви':'Остановить анимацию Инви',()=>{d.pause=!d.pause;render()})+'</article><article><h2>Обмен HR v1</h2><input type=file accept=".json" onchange="readPack(this.files[0])">'+btn('Экспорт HR v1',()=>download('HR-v1.json',{version:'HR v1',items:d.rows}))+d.conf.map((x,i)=>'<p>Конфликт '+esc(x.id)+'</p>'+esc(JSON.stringify([d.rows.find(y=>y.id===x.id),x]))+btn('Оставить текущую',()=>{d.conf.splice(i,1);render()})+btn('Выбрать входящую',()=>{d.rows[d.rows.findIndex(y=>y.id===x.id)]=x;d.conf.splice(i,1);render()})).join('')+'</article>';break}
 $('section').innerHTML=h;$('section').classList?.toggle('inviStill',!!d.pause);if(page===9&&libQuery)libSearch(libQuery)
-if(!role)$('header').insertAdjacentHTML('beforeend',btn('Экскурсия',()=>tour(0))+'<a class="workspace" href="./reader.html">Рабочий реестр</a>')
+if(!role)$('header').insertAdjacentHTML('beforeend',btn('Поиск',()=>finder())+btn('Уведомления · '+alerts().length,()=>finder(true),alerts().length?'hubAlert':'')+'<a class="workspace" href="./reader.html">Рабочий реестр</a>')
 $('header').insertAdjacentHTML('beforeend','<button id="share" onclick="shareLink()">Скопировать ссылку</button>')
 if(page===6&&role===1)$('section').insertAdjacentHTML('beforeend','<article><h2>Обещания сотрудникам</h2>'+d.rows.filter(x=>x.area==='communications').map(x=>'<p>'+esc(x.id)+' · '+esc(x.owner)+' · '+esc(x.status)+' · '+esc(x.due_at?.slice(0,10))+'</p>').join('')+'</article>')
 
@@ -694,12 +738,10 @@ if(page===1)bindHiring()
 if(page===8&&docQuery){$('#docSearch').value=docQuery;filterDocuments(docQuery)}
 if(page===7&&boardQuery){$('#tbQuery').value=boardQuery;filterBoard(boardQuery)}
 }
-function tour(n){const steps=[[0,'Нажмите на показатель, задачу или день недели. Цвет и приветствие меняются в разделе «Мой стиль».'],[1,'Выберите группу этапов и нажмите на имя кандидата. Для запуска адаптации выберите «Оффер принят».'],[3,'Сравните даты выхода и окончания испытания. Здесь можно перенести выход и записать итоги 1:1.'],[5,'Добавьте оценку с темой. В задачах появится обязательство по этой теме.'],[7,'Проверьте сроки и подтверждения. Для решения критического вопроса переключите роль на HR-директора.'],[11,'Загрузите examples.json дважды. Экспорт HR v1 содержит только обязательства. Полная копия включает все данные.']]
-let [i,t]=steps[n];go(i);$('section').insertAdjacentHTML('afterbegin','<article><b>Инви · '+(n+1)+' / '+steps.length+'</b><p>'+t+'</p>'+btn(n===5?'Завершить':'Дальше',()=>n===5?go(0):tour(n+1),'primary')+btn('Закрыть',()=>go(i))+'</article>')}
 function meetingLater(name){setTimeout(()=>meeting({name,id:'LOCAL-'+Date.now()}),0)}
 
 async function readPack(file){try{let m=merge(d.rows,JSON.parse(await file.text()));d.rows=m.rows;d.conf.push(...m.conf);render();alert('Дел: '+d.rows.length+' · Конфликтов: '+d.conf.length)}catch(e){alert(e.message)}}
-function privateHH(){return '<article class="work"><div class=row><div><small>Рабочий реестр · локальный файл</small><h2>Вакансии HH</h2><small>Выберите файл вакансии на компьютере. Ссылка не передаёт записи.</small></div><a class="launch" href="./reader.html">Выбрать файл вакансии →</a></div></article><article class="work"><div class=row><div><small>Демо · вымышленные кандидаты</small><h2>Директор по производству</h2></div><a class="workspace" href="./reader.html#director">Открыть демо →</a></div></article>'}
+function privateHH(){return '<article class="work"><div class=row><div><small>Рабочий реестр · локальный файл</small><h2>Вакансии HH</h2><small>Выберите файл вакансии на компьютере. Ссылка не передаёт записи.</small></div><a class="launch" href="./reader.html">Выбрать файл вакансии →</a></div></article>'}
 async function shareLink(){
 const url=new URL('./',location.href).href
 try{await navigator.clipboard.writeText(url);let b=document.getElementById('share');b.textContent='Ссылка скопирована';setTimeout(()=>b.textContent='Скопировать ссылку',2300)}catch{prompt('Ссылка на интерфейс без данных',url)}
